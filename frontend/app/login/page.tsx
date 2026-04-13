@@ -14,6 +14,7 @@ export default function LoginPage() {
     email: "",
     branch: "",
     rollNo: "",
+    year: "",
   });
 
   const [sent, setSent] = useState(false);
@@ -42,10 +43,10 @@ export default function LoginPage() {
   };
 
   const sendLink = async () => {
-    const { name, email, branch, rollNo } = formData;
+    const { name, email, year, rollNo } = formData;
     
     // Simple Validation
-    if (!name || !email || !branch || !rollNo) {
+    if (!name || !email || !year || !rollNo) {
       setError("Please fill in all details");
       return;
     }
@@ -126,7 +127,7 @@ export default function LoginPage() {
 
               <div className="form-group">
                 <label className="login-label">Full Name</label>
-                <input name="name" className="login-input" placeholder="Anurag Sharma" value={formData.name} onChange={handleInputChange} />
+                <input name="name" className="login-input" placeholder="Anurag " value={formData.name} onChange={handleInputChange} />
               </div>
 
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
@@ -134,15 +135,16 @@ export default function LoginPage() {
                   <label className="login-label">Roll Number</label>
                   <input name="rollNo" className="login-input" placeholder="22IT101" value={formData.rollNo} onChange={handleInputChange} />
                 </div>
-                <div className="form-group">
-                  <label className="login-label">Branch</label>
-                  <select name="branch" className="login-input" value={formData.branch} onChange={handleInputChange}>
-                    <option value="">Select</option>
-                    <option value="IT">Information Tech</option>
-                    <option value="CS">Computer Science</option>
-                    <option value="EXTC">Electronics</option>
-                  </select>
-                </div>
+               <div className="form-group">
+  <label className="login-label">Year</label>
+  <select name="year" className="login-input" value={formData.year} onChange={handleInputChange}>
+    <option value="">Select</option>
+    <option value="1st Year">1st Year</option>
+    <option value="2nd Year">2nd Year</option>
+    <option value="3rd Year">3rd Year</option>
+    <option value="4th Year">4th Year</option>
+  </select>
+</div>
               </div>
 
               <div className="form-group">

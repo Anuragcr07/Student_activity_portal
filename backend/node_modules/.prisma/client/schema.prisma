@@ -96,3 +96,15 @@ model OrganizedEvent {
   profileId    String
   profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
 }
+
+model JoinRequest {
+  id              String   @id @default(uuid())
+  name            String
+  email           String   @unique
+  rollNo          String   @unique
+  branch          String
+  year            String
+  status          String   @default("pending") // pending, approved, rejected
+  rejectionReason String?
+  createdAt       DateTime @default(now())
+}
