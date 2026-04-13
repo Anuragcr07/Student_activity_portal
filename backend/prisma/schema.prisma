@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                String   @id @default(uuid())
+  email             String   @unique
+  password          String
+  role              String   @default("STUDENT") // STUDENT or ADMIN
+  isProfileComplete Boolean  @default(false)
+  createdAt         DateTime @default(now())
+  profile           Profile?
+}
+
+model Profile {
+  id             String   @id @default(uuid())
+  userId         String   @unique
+  user           User     @relation(fields: [userId], references: [id])
+  
+  // Personal
+  name           String
+  rollNo         String   @unique
+  class          String
+  phone          String
+  dob            DateTime
+  gender         String
+  address        String
+  parentName     String
+  parentPhone    String
+
+  // Professional
+  cgpa           Float
+  skills         String[]
+  linkedin       String?
+  github         String?
+  portfolio      String?
+
+  // Relations (Nested Data)
+  achievements    Achievement[]
+  certifications  Certification[]
+  techEvents      TechEvent[]
+  nonTechEvents   NonTechEvent[]
+  organizedEvents OrganizedEvent[]
+}
+
+model Achievement {
+  id        String   @id @default(uuid())
+  title     String
+  date      DateTime
+  desc      String?
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model Certification {
+  id            String   @id @default(uuid())
+  name          String
+  issuer        String
+  issueDate     DateTime
+  credentialUrl String?
+  profileId     String
+  profile       Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model TechEvent {
+  id        String   @id @default(uuid())
+  eventName String
+  role      String
+  position  String?
+  date      DateTime
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model NonTechEvent {
+  id        String   @id @default(uuid())
+  eventName String
+  category  String?
+  role      String?
+  date      DateTime
+  profileId String
+  profile   Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}
+
+model OrganizedEvent {
+  id           String   @id @default(uuid())
+  eventName    String
+  role         String
+  participants Int?
+  date         DateTime
+  profileId    String
+  profile      Profile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+}

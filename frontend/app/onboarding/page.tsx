@@ -228,35 +228,78 @@ export default function OnboardingPage() {
   const next = () => { if (validate()) { setStep(s => s + 1); window.scrollTo({ top: 0, behavior: "smooth" }); } };
   const back = () => { setErrors({}); setStep(s => s - 1); window.scrollTo({ top: 0, behavior: "smooth" }); };
 
-  const submit = async () => {
+const submit = async () => {
     if (!validate()) return;
     setSubmitting(true);
     setSubmitError("");
+
     try {
-      await api.students.submitOnboarding({
-        personal: { phone: personal.phone, rollNo: personal.rollNo },
+      // Map all data to match backend controller expectations
+      const payload = {
+        personal: {
+          name: personal.name,
+          rollNo: personal.rollNo,
+          class: personal.class,
+          phone: personal.phone,
+          dob: personal.dob, // Backend will convert to Date object
+          gender: personal.gender,
+          address: personal.address,
+          parentName: personal.parentName,
+          parentPhone: personal.parentPhone,
+        },
         professional: {
           cgpa: Number(professional.cgpa),
           skills: professional.skills,
-          linkedin: professional.linkedin || undefined,
-          github: professional.github || undefined,
-          portfolio: professional.portfolio || undefined,
+          linkedin: professional.linkedin || null,
+          github: professional.github || null,
+          portfolio: professional.portfolio || null,
         },
-        achievements: achievements.map(a => ({ title: a.title, description: a.description || undefined, date: a.date ? new Date(a.date).toISOString() : undefined })),
-        certifications: certifications.map(c => ({ name: c.name, issuer: c.issuer, issueDate: c.issueDate ? new Date(c.issueDate).toISOString() : undefined, credentialUrl: c.credentialUrl || undefined })),
-        techEvents: techEvents.map(e => ({ eventName: e.eventName, role: e.role, position: e.position || undefined, date: e.date ? new Date(e.date).toISOString() : undefined })),
-        nonTechEvents: nonTechEvents.map(e => ({ eventName: e.eventName, category: e.category || undefined, role: e.role || undefined, date: e.date ? new Date(e.date).toISOString() : undefined })),
-        organizedEvents: organizedEvents.map(e => ({ eventName: e.eventName, role: e.role, participants: e.participants ? Number(e.participants) : undefined, date: e.date ? new Date(e.date).toISOString() : undefined })),
-      });
+        achievements: achievements.map(a => ({
+          title: a.title,
+          description: a.description || null, // Backend maps this to 'desc'
+          date: a.date,
+        })),
+        certifications: certifications.map(c => ({
+          name: c.name,
+          issuer: c.issuer,
+          issueDate: c.issueDate,
+          credentialUrl: c.credentialUrl || null,
+        })),
+        techEvents: techEvents.map(e => ({
+          eventName: e.eventName,
+          role: e.role,
+          position: e.position || null,
+          date: e.date || null,
+        })),
+        nonTechEvents: nonTechEvents.map(e => ({
+          eventName: e.eventName,
+          category: e.category || null,
+          role: e.role || null,
+          date: e.date || null,
+        })),
+        organizedEvents: organizedEvents.map(e => ({
+          eventName: e.eventName,
+          role: e.role,
+          participants: e.participants ? Number(e.participants) : 0,
+          date: e.date || null,
+        })),
+      };
+
+      await api.students.submitOnboarding(payload);
+      
+      // Success! Clear draft and move to dashboard
       localStorage.removeItem("onboarding_draft");
       router.push("/dashboard");
+      
     } catch (err: any) {
-      setSubmitError(err.message || "Something went wrong. Please try again.");
+      // Handle error responses from backend
+      const errMsg = err.response?.data?.message || err.message || "Failed to save profile.";
+      setSubmitError(errMsg);
+      console.error("Submission Error:", err);
     } finally {
       setSubmitting(false);
     }
   };
-
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
   return (
