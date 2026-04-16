@@ -1,4 +1,4 @@
-import { Response } from 'express';
+import { Request, Response } from 'express';
 import prisma from '../lib/prisma';
 
 export const submitOnboarding = async (req: any, res: Response) => {
@@ -127,5 +127,45 @@ export const submitOnboarding = async (req: any, res: Response) => {
       message: "Internal server error while saving profile.",
       error: error.message 
     });
+  }
+};
+
+export const getStudents = async (req: Request, res: Response) => {
+  try {
+    const { search, onboarding } = req.query;
+
+    const students = await prisma.user.findMany({
+      where: {
+        role: "STUDENT",
+        // Search by name or email
+        ...(search && {
+          OR: [
+            { email: { contains: search as string, mode: 'insensitive' } },
+            { profile: { name: { contains: search as string, mode: 'insensitive' } } },
+            { profile: { rollNo: { contains: search as string, mode: 'insensitive' } } },
+          ]
+        }),
+        // Filter by profile completion status
+        ...(onboarding && { isProfileComplete: onboarding === "true" }),
+      },
+      // CRITICAL: Include the profile and all nested data
+      include: {
+        profile: {
+          include: {
+            achievements: true,
+            certifications: true,
+            techEvents: true,
+            nonTechEvents: true,
+            organizedEvents: true,
+          }
+        }
+      },
+      orderBy: { createdAt: 'desc' }
+    });
+
+    res.json(students);
+  } catch (error) {
+    console.error("GET_STUDENTS_ERROR:", error);
+    res.status(500).json({ message: "Failed to fetch students" });
   }
 };

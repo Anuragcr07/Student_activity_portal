@@ -11,41 +11,35 @@ model User {
   id                String   @id @default(uuid())
   email             String   @unique
   password          String
-  role              String   @default("STUDENT") // STUDENT or ADMIN
+  role              String   @default("STUDENT")
   isProfileComplete Boolean  @default(false)
   createdAt         DateTime @default(now())
   profile           Profile?
 }
 
 model Profile {
-  id             String   @id @default(uuid())
-  userId         String   @unique
-  user           User     @relation(fields: [userId], references: [id])
-  
-  // Personal
-  name           String
-  rollNo         String   @unique
-  class          String
-  phone          String
-  dob            DateTime
-  gender         String
-  address        String
-  parentName     String
-  parentPhone    String
-
-  // Professional
-  cgpa           Float
-  skills         String[]
-  linkedin       String?
-  github         String?
-  portfolio      String?
-
-  // Relations (Nested Data)
+  id              String           @id @default(uuid())
+  userId          String           @unique
+  name            String
+  rollNo          String           @unique
+  class           String
+  phone           String
+  dob             DateTime
+  gender          String
+  address         String
+  parentName      String
+  parentPhone     String
+  cgpa            Float
+  skills          String[]
+  linkedin        String?
+  github          String?
+  portfolio       String?
   achievements    Achievement[]
   certifications  Certification[]
-  techEvents      TechEvent[]
   nonTechEvents   NonTechEvent[]
   organizedEvents OrganizedEvent[]
+  user            User             @relation(fields: [userId], references: [id])
+  techEvents      TechEvent[]
 }
 
 model Achievement {
@@ -104,7 +98,7 @@ model JoinRequest {
   rollNo          String   @unique
   branch          String
   year            String
-  status          String   @default("pending") // pending, approved, rejected
+  status          String   @default("pending")
   rejectionReason String?
   createdAt       DateTime @default(now())
 }

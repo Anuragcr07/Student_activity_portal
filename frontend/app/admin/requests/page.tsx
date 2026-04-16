@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 
 interface JoinRequest {
   id: string;
@@ -22,120 +22,134 @@ export default function RequestsPage() {
   const [rejectReason, setRejectReason] = useState("");
   const [toast, setToast] = useState("");
 
-  const fetchRequests = () => {
+  const fetchRequests = useCallback(() => {
+    setLoading(true);
     const qs = filter !== "all" ? `?status=${filter}` : "";
+    
     fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests${qs}`, {
-      headers: { Authorization: `Bearer ${localStorage.getItem("auth_token")}` },
+      headers: { 
+        Authorization: `Bearer ${localStorage.getItem("token")}` 
+      },
     })
-      .then(r => r.json())
-      .then(setRequests)
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.message || "Failed to load requests");
+        return data;
+      })
+      .then(data => {
+        // DEFENSIVE CHECK: Ensure we only set state if data is an array
+        if (Array.isArray(data)) {
+          setRequests(data);
+        } else {
+          setRequests([]);
+        }
+      })
+      .catch(err => {
+        console.error("Fetch error:", err);
+        showToast(`⚠ ${err.message}`);
+        setRequests([]);
+      })
       .finally(() => setLoading(false));
-  };
+  }, [filter]);
 
-  useEffect(() => { fetchRequests(); }, [filter]);
+  useEffect(() => { fetchRequests(); }, [fetchRequests]);
 
   const showToast = (msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(""), 3000);
+    setTimeout(() => setToast(""), 3500);
   };
 
   const approve = async (id: string) => {
     setProcessing(id);
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests/${id}/approve`, {
-      method: "POST",
-      headers: { Authorization: `Bearer ${localStorage.getItem("auth_token")}` },
-    });
-    showToast("✓ Request approved — login link sent to student");
-    setProcessing(null);
-    fetchRequests();
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests/${id}/approve`, {
+        method: "POST",
+        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Approval failed");
+      
+      showToast("✓ Request approved — setup email sent to student");
+      fetchRequests();
+    } catch (err: any) {
+      showToast(err.message);
+    } finally {
+      setProcessing(null);
+    }
   };
 
   const reject = async () => {
     if (!rejectModal) return;
     setProcessing(rejectModal.id);
-    await fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests/${rejectModal.id}/reject`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("auth_token")}` },
-      body: JSON.stringify({ reason: rejectReason }),
-    });
-    showToast("Request rejected");
-    setRejectModal(null);
-    setRejectReason("");
-    setProcessing(null);
-    fetchRequests();
+    try {
+      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests/${rejectModal.id}/reject`, {
+        method: "POST",
+        headers: { 
+          "Content-Type": "application/json", 
+          Authorization: `Bearer ${localStorage.getItem("token")}` 
+        },
+        body: JSON.stringify({ reason: rejectReason }),
+      });
+      if (res.ok) {
+        showToast("Request rejected successfully");
+        setRejectModal(null);
+        setRejectReason("");
+        fetchRequests();
+      }
+    } catch (err) {
+      showToast("Network error during rejection");
+    } finally {
+      setProcessing(null);
+    }
   };
 
-  const pending = requests.filter(r => r.status === "pending");
-  const shown = filter === "all" ? requests : requests.filter(r => r.status === filter);
+  // Ensure requests is always an array for safe filtering
+  const safeRequests = Array.isArray(requests) ? requests : [];
+  const pendingCount = safeRequests.filter(r => r.status === "pending").length;
+  const shown = filter === "all" ? safeRequests : safeRequests.filter(r => r.status === filter);
 
   return (
     <>
       <style>{`
-        .req-tabs { display: flex; gap: 6px; margin-bottom: 24px; flex-wrap: wrap; }
-        .req-tab { padding: 8px 18px; border-radius: 10px; border: 1.5px solid #e2e8f0; background: #fff; font-size: 13px; font-weight: 600; font-family: 'Sora',sans-serif; cursor: pointer; transition: all .15s; color: #64748b; }
-        .req-tab:hover { border-color: #94a3b8; }
+        .req-tabs { display: flex; gap: 8px; margin-bottom: 24px; flex-wrap: wrap; }
+        .req-tab { padding: 10px 20px; border-radius: 12px; border: 1.5px solid #e2e8f0; background: #fff; font-size: 13px; font-weight: 700; font-family: 'Sora',sans-serif; cursor: pointer; transition: all .2s; color: #64748b; }
         .req-tab.active { background: #2563eb; color: #fff; border-color: #2563eb; }
         .req-tab.pending-tab.active { background: #d97706; border-color: #d97706; }
 
-        .req-empty { text-align: center; padding: 64px 24px; color: #94a3b8; }
-        .req-empty-icon { font-size: 40px; margin-bottom: 12px; }
-        .req-empty-title { font-size: 15px; font-weight: 600; color: #475569; }
-
         .req-list { display: flex; flex-direction: column; gap: 12px; }
-        .req-card { background: #fff; border-radius: 18px; padding: 22px 24px; border: 1px solid #f1f5f9; display: grid; grid-template-columns: auto 1fr auto; gap: 18px; align-items: center; transition: all .2s; }
-        .req-card.pending { border-left: 3px solid #d97706; }
-        .req-card.approved { border-left: 3px solid #059669; }
-        .req-card.rejected { border-left: 3px solid #ef4444; opacity: 0.75; }
-        .req-card:hover { box-shadow: 0 4px 16px rgba(0,0,0,0.06); }
+        .req-card { background: #fff; border-radius: 20px; padding: 24px; border: 1px solid #f1f5f9; display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; transition: transform .2s; }
+        .req-card:hover { transform: translateY(-2px); box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .req-card.pending { border-left: 4px solid #d97706; }
+        .req-card.approved { border-left: 4px solid #059669; }
+        .req-card.rejected { border-left: 4px solid #ef4444; opacity: 0.8; }
 
-        .req-av { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; color: #fff; font-family: 'DM Mono',monospace; flex-shrink: 0; }
-        .req-name { font-size: 15px; font-weight: 700; color: #0f172a; margin-bottom: 2px; }
+        .req-av { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 15px; font-weight: 800; color: #fff; font-family: 'DM Mono',monospace; flex-shrink: 0; }
+        .req-name { font-size: 16px; font-weight: 800; color: #0f172a; margin-bottom: 4px; }
         .req-meta { font-size: 12px; color: #64748b; display: flex; flex-wrap: wrap; gap: 12px; }
-        .req-meta-item { display: flex; align-items: center; gap: 4px; }
-        .req-meta-label { color: #94a3b8; }
-        .req-date { font-size: 11px; color: #94a3b8; margin-top: 6px; }
-
-        .req-status { padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; display: inline-block; margin-bottom: 10px; }
-        .req-status.pending { background: #fef3c7; color: #92400e; }
+        .req-status { padding: 4px 10px; border-radius: 6px; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; }
+        .req-status.pending { background: #fffbeb; color: #92400e; }
         .req-status.approved { background: #dcfce7; color: #166534; }
-        .req-status.rejected { background: #fee2e2; color: #991b1b; }
+        .req-status.rejected { background: #fef2f2; color: #991b1b; }
 
-        .req-actions { display: flex; flex-direction: column; gap: 8px; }
-        .btn-approve { padding: 8px 20px; border-radius: 10px; border: none; background: #059669; color: #fff; font-size: 12px; font-weight: 700; font-family: 'Sora',sans-serif; cursor: pointer; transition: all .15s; white-space: nowrap; }
+        .btn-approve { padding: 10px 20px; border-radius: 10px; border: none; background: #059669; color: #fff; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s; }
         .btn-approve:hover { background: #047857; }
         .btn-approve:disabled { opacity: 0.6; cursor: not-allowed; }
-        .btn-reject { padding: 8px 20px; border-radius: 10px; border: 1.5px solid #fca5a5; background: #fff; color: #dc2626; font-size: 12px; font-weight: 700; font-family: 'Sora',sans-serif; cursor: pointer; transition: all .15s; }
-        .btn-reject:hover { background: #fef2f2; }
 
-        .req-reason { margin-top: 8px; padding: 8px 12px; background: #fef2f2; border-radius: 8px; font-size: 11px; color: #dc2626; }
+        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 200; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+        .modal { background: #fff; border-radius: 20px; padding: 32px; width: 100%; max-width: 440px; box-shadow: 0 20px 60px rgba(0,0,0,0.2); }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #1e293b; color: #fff; padding: 12px 24px; border-radius: 12px; font-size: 14px; font-weight: 600; z-index: 1000; box-shadow: 0 10px 40px rgba(0,0,0,0.3); }
 
-        /* Modal */
-        .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 24px; backdrop-filter: blur(4px); }
-        .modal { background: #fff; border-radius: 20px; padding: 32px; width: 100%; max-width: 440px; box-shadow: 0 20px 60px rgba(0,0,0,0.15); }
-        .modal-title { font-size: 18px; font-weight: 800; margin-bottom: 6px; }
-        .modal-sub { font-size: 13px; color: #64748b; margin-bottom: 24px; }
-        .modal-label { font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 6px; }
-        .modal-textarea { width: 100%; padding: 10px 14px; border: 1.5px solid #e2e8f0; border-radius: 10px; font-size: 13px; font-family: 'Sora',sans-serif; outline: none; resize: vertical; min-height: 90px; transition: border-color .15s; }
-        .modal-textarea:focus { border-color: #ef4444; }
-        .modal-actions { display: flex; gap: 10px; margin-top: 20px; }
-        .modal-cancel { flex: 1; padding: 11px; border-radius: 10px; border: 1.5px solid #e2e8f0; background: #fff; font-size: 13px; font-weight: 600; font-family: 'Sora',sans-serif; cursor: pointer; }
-        .modal-confirm { flex: 1; padding: 11px; border-radius: 10px; border: none; background: #ef4444; color: #fff; font-size: 13px; font-weight: 700; font-family: 'Sora',sans-serif; cursor: pointer; }
-
-        /* Toast */
-        .toast { position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); background: #0f172a; color: #fff; padding: 12px 24px; border-radius: 12px; font-size: 13px; font-weight: 600; z-index: 300; animation: fadeUp .3s ease; box-shadow: 0 8px 24px rgba(0,0,0,0.2); }
-        @keyframes fadeUp { from { opacity:0; transform: translateX(-50%) translateY(12px); } to { opacity:1; transform: translateX(-50%) translateY(0); } }
-
-        .pending-banner { background: linear-gradient(135deg,#fffbeb,#fef3c7); border: 1px solid #fde68a; border-radius: 14px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; gap: 12px; }
-        .pending-banner-text { font-size: 13px; font-weight: 600; color: #92400e; }
-        .pending-banner-sub { font-size: 12px; color: #b45309; }
+        .pending-banner { background: #fffbeb; border: 1px solid #fde68a; border-radius: 16px; padding: 16px 20px; margin-bottom: 24px; display: flex; align-items: center; gap: 15px; }
       `}</style>
 
-      {pending.length > 0 && (
+      {pendingCount > 0 && (
         <div className="pending-banner">
-          <span style={{ fontSize: 24 }}>🕐</span>
+          <span style={{ fontSize: 28 }}>📩</span>
           <div>
-            <div className="pending-banner-text">{pending.length} student{pending.length > 1 ? "s are" : " is"} waiting for approval</div>
-            <div className="pending-banner-sub">Review and approve to send them their login link</div>
+            <div style={{ fontSize: 14, fontWeight: 800, color: "#92400e" }}>
+              {pendingCount} new request{pendingCount > 1 ? "s" : ""} awaiting review
+            </div>
+            <div style={{ fontSize: 12, color: "#b45309" }}>Approved students will receive an email to set their password.</div>
           </div>
         </div>
       )}
@@ -143,52 +157,51 @@ export default function RequestsPage() {
       <div className="req-tabs">
         {(["pending", "approved", "rejected", "all"] as const).map(s => (
           <button key={s} className={`req-tab${s === "pending" ? " pending-tab" : ""}${filter === s ? " active" : ""}`} onClick={() => setFilter(s)}>
-            {s.charAt(0).toUpperCase() + s.slice(1)}
-            {s === "pending" && pending.length > 0 && ` (${pending.length})`}
+            {s.toUpperCase()} {s === "pending" && pendingCount > 0 && `(${pendingCount})`}
           </button>
         ))}
       </div>
 
       {loading ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-          {[...Array(3)].map((_, i) => <div key={i} style={{ height: 100, background: "linear-gradient(90deg,#f1f5f9 25%,#e2e8f0 50%,#f1f5f9 75%)", backgroundSize: "200%", animation: "shimmer 1.5s infinite", borderRadius: 18 }} />)}
-        </div>
+        <div style={{ textAlign: "center", padding: 60, color: "#94a3b8", fontWeight: 600 }}>Fetching latest requests...</div>
       ) : shown.length === 0 ? (
-        <div className="req-empty">
-          <div className="req-empty-icon">{filter === "pending" ? "🎉" : "📭"}</div>
-          <div className="req-empty-title">{filter === "pending" ? "No pending requests — you're all caught up!" : `No ${filter} requests`}</div>
+        <div style={{ textAlign: "center", padding: 80, color: "#94a3b8" }}>
+          <div style={{ fontSize: 50, marginBottom: 15 }}>{filter === "pending" ? "✨" : "📂"}</div>
+          <div style={{ fontWeight: 700, color: "#475569" }}>No {filter} requests found.</div>
         </div>
       ) : (
         <div className="req-list">
           {shown.map(req => (
             <div key={req.id} className={`req-card ${req.status}`}>
-              <div className="req-av" style={{ background: req.status === "approved" ? "linear-gradient(135deg,#059669,#0891b2)" : req.status === "rejected" ? "#ef4444" : "linear-gradient(135deg,#d97706,#f59e0b)" }}>
-                {req.name.split(" ").map(n => n[0]).join("").slice(0, 2).toUpperCase()}
+              <div className="req-av" style={{ background: req.status === "approved" ? "#059669" : req.status === "rejected" ? "#ef4444" : "#d97706" }}>
+                {req.name.charAt(0).toUpperCase()}
               </div>
               <div>
                 <div className="req-name">{req.name}</div>
                 <div className="req-meta">
-                  <span className="req-meta-item"><span className="req-meta-label">Email:</span> {req.email}</span>
-                  <span className="req-meta-item"><span className="req-meta-label">Roll:</span> {req.rollNo}</span>
-                  <span className="req-meta-item"><span className="req-meta-label">Branch:</span> {req.branch}</span>
-                  <span className="req-meta-item"><span className="req-meta-label">Year:</span> {req.year}</span>
+                  <span>{req.email}</span> • <span>{req.rollNo}</span> • <span>{req.year}</span>
                 </div>
-                <div className="req-date">Requested: {new Date(req.createdAt).toLocaleString("en-IN")}</div>
+                <div style={{ fontSize: 11, color: "#94a3b8", marginTop: 6 }}>Requested on: {new Date(req.createdAt).toLocaleDateString("en-IN")}</div>
                 {req.status === "rejected" && req.rejectionReason && (
-                  <div className="req-reason">Reason: {req.rejectionReason}</div>
+                  <div style={{ marginTop: 10, padding: "8px 12px", background: "#fef2f2", borderRadius: "8px", fontSize: "11px", color: "#b91c1c", border: "1px solid #fee2e2" }}>
+                    <b>Reason:</b> {req.rejectionReason}
+                  </div>
                 )}
               </div>
-              <div className="req-actions">
+              <div style={{ textAlign: "right" }}>
                 <div className={`req-status ${req.status}`}>{req.status}</div>
                 {req.status === "pending" && (
-                  <>
+                  <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
                     <button className="btn-approve" disabled={processing === req.id} onClick={() => approve(req.id)}>
-                      {processing === req.id ? "…" : "✓ Approve"}
+                      {processing === req.id ? "..." : "Approve"}
                     </button>
-                    <button className="btn-reject" onClick={() => setRejectModal({ id: req.id, name: req.name })}>
-                      ✕ Reject
+                    <button 
+                      onClick={() => setRejectModal({ id: req.id, name: req.name })} 
+                      style={{ padding: '10px', borderRadius: '10px', border: '1.5px solid #e2e8f0', background: '#fff', fontSize: '12px', cursor: 'pointer' }}
+                    >
+                      Reject
                     </button>
-                  </>
+                  </div>
                 )}
               </div>
             </div>
@@ -196,17 +209,30 @@ export default function RequestsPage() {
         </div>
       )}
 
-      {/* Reject Modal */}
       {rejectModal && (
         <div className="modal-overlay" onClick={e => e.target === e.currentTarget && setRejectModal(null)}>
           <div className="modal">
-            <div className="modal-title">Reject Request</div>
-            <div className="modal-sub">You are rejecting <strong>{rejectModal.name}</strong>'s join request. An email will be sent to notify them.</div>
-            <div className="modal-label">Reason (optional)</div>
-            <textarea className="modal-textarea" value={rejectReason} onChange={e => setRejectReason(e.target.value)} placeholder="e.g. Incorrect details provided. Please re-register with your correct roll number." />
-            <div className="modal-actions">
-              <button className="modal-cancel" onClick={() => { setRejectModal(null); setRejectReason(""); }}>Cancel</button>
-              <button className="modal-confirm" onClick={reject}>Reject & Notify</button>
+            <h3 style={{ fontSize: 20, fontWeight: 800, marginBottom: 10 }}>Reject Request</h3>
+            <p style={{ fontSize: 13, color: "#64748b", marginBottom: 20 }}>Rejecting request from <b>{rejectModal.name}</b>. This cannot be undone.</p>
+            <textarea 
+              style={{ width: '100%', height: '100px', padding: '12px', borderRadius: '12px', border: '1.5px solid #e2e8f0', outline: 'none', fontSize: '14px' }} 
+              placeholder="Provide a reason for the student (optional)..." 
+              value={rejectReason} 
+              onChange={e => setRejectReason(e.target.value)} 
+            />
+            <div style={{ display: "flex", gap: 10, marginTop: 25 }}>
+              <button 
+                style={{ flex: 1, padding: 14, borderRadius: 12, border: "none", background: "#ef4444", color: "#fff", fontWeight: 700, cursor: "pointer" }} 
+                onClick={reject}
+              >
+                Confirm Reject
+              </button>
+              <button 
+                style={{ flex: 1, padding: 14, borderRadius: 12, border: "1.5px solid #e2e8f0", background: "#fff", fontWeight: 700, cursor: "pointer" }} 
+                onClick={() => setRejectModal(null)}
+              >
+                Cancel
+              </button>
             </div>
           </div>
         </div>
