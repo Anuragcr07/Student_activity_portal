@@ -24,7 +24,6 @@ export default function SetupPasswordPage() {
     setError("");
 
     try {
-      // 1. Call the API (now returns token and user)
       const data = await api.auth.setupPassword({ 
         token, 
         password,

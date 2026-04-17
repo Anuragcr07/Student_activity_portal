@@ -3,7 +3,6 @@
 import { useState, useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
-// ── clear session helper (inline to avoid import issues) ──────────────────────
 function clearSession() {
   localStorage.removeItem("auth_token");
   localStorage.removeItem("user_role");
@@ -11,7 +10,6 @@ function clearSession() {
   document.cookie = "onboarding_complete=; path=/; max-age=0";
 }
 
-// ── Nav items ─────────────────────────────────────────────────────────────────
 const NAV = [
   { href: "/admin",          label: "Overview",          icon: "◈" },
   { href: "/admin/requests", label: "Join Requests",     icon: "◉", badge: true },
