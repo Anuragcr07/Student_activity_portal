@@ -1,75 +1,38 @@
 "use client";
-
 import { useState, useEffect } from "react";
-import { NAV_LINKS } from "../../data/dashboard";
+import { api } from "@/lib/api";
 import { Navbar } from "../../components/dashboard/Navbar";
 import { HeroSection } from "../../components/dashboard/HeroSection";
-import { StatsGrid } from "../../components/dashboard/StatsGrid";
-import { AboutSection } from "../../components/dashboard/AboutSection";
-import { VisionSection } from "../../components/dashboard/VisionSection";
 import { FacultyGrid } from "../../components/dashboard/FacultyGrid";
-import {
-  PlacementsSection,
-  SeminarsSection,
-  HackathonsSection,
-  Footer,
-} from "../../components/dashboard/sections";
-
+import { PlacementsSection, SeminarsSection, HackathonsSection, Footer } from "../../components/dashboard/sections";
 
 export default function DashboardPage() {
-  const [active, setActive] = useState("about");
-  const [scrolled, setScrolled] = useState(false);
+  const [content, setContent] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", onScroll);
-    return () => window.removeEventListener("scroll", onScroll);
+    api.content.getAll()
+      .then(res => setContent(Array.isArray(res.data) ? res.data : []))
+      .finally(() => setLoading(false));
   }, []);
 
-  useEffect(() => {
-    const obs = new IntersectionObserver(
-      entries => entries.forEach(e => { if (e.isIntersecting) setActive(e.target.id); }),
-      { threshold: 0.2, rootMargin: "-60px 0px 0px 0px" }
-    );
-    NAV_LINKS.forEach(l => {
-      const el = document.getElementById(l.id);
-      if (el) obs.observe(el);
-    });
-    return () => obs.disconnect();
-  }, []);
-
-  const scrollTo = (id: string) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  // Filtering data for specific sections
+  const faculty = content.filter(i => i.type === "FACULTY");
+  const placements = content.filter(i => i.type === "PLACEMENT");
+  const seminars = content.filter(i => i.type === "SEMINAR" || i.type === "WEBINAR");
+  const hackathons = content.filter(i => i.type === "HACKATHON");
 
   return (
     <div className="page-bg">
-      <Navbar
-        scrolled={scrolled}
-        active={active}
-        onScrollTo={scrollTo}
-        studentName="Anurag S."
-        studentBatch="IT — 2022 Batch"
-      />
-
+      <Navbar studentName="Student" studentBatch="IT Department" scrolled={false} active="about" onScrollTo={() => {}} />
       <div className="wrap">
-        <HeroSection studentName="Anurag" batch="2022" />
-        <StatsGrid />
-        <AboutSection />
+        <HeroSection />
+        <FacultyGrid data={faculty} loading={loading} />
+        <PlacementsSection data={placements} />
+        <div className="wrap"><SeminarsSection data={seminars} /></div>
+        <HackathonsSection data={hackathons} />
+        <Footer />
       </div>
-
-      <VisionSection />
-
-      <FacultyGrid />
-
-      <PlacementsSection />
-
-      <div className="wrap">
-        <SeminarsSection />
-      </div>
-
-      <HackathonsSection />
-
-      <Footer />
     </div>
   );
 }
