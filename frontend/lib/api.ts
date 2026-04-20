@@ -51,8 +51,14 @@ export const api = {
       return response.data;
     }
   },
+  content: {
+    getAll: () => apiClient.get("/content/all"),
+  },
+  
 
   // Generic helpers
   post: (url: string, data: any) => apiClient.post(url, data),
   get: (url: string) => apiClient.get(url),
+  patch: (url: string, data: any) => apiClient.patch(url, data),
+  delete: (url: string) => apiClient.delete(url),
 };

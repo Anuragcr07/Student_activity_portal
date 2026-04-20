@@ -102,3 +102,16 @@ model JoinRequest {
   rejectionReason String?
   createdAt       DateTime @default(now())
 }
+
+model DashboardContent {
+  id        String   @id @default(uuid())
+  type      String   // SEMINAR, WEBINAR, HACKATHON, PLACEMENT, FACULTY, ANNOUNCEMENT
+  title     String
+  subtitle  String?
+  body      String?  @db.Text
+  imageUrl  String?
+  date      DateTime?
+  tags      String[]
+  visible   Boolean  @default(true)
+  createdAt DateTime @default(now())
+}

@@ -8,6 +8,7 @@ import { submitOnboarding } from './controllers/studentController';
 import * as authCtrl from './controllers/authController'; // Changed to import all
 import * as adminCtrl from './controllers/adminController';
 import * as studentCtrl from './controllers/studentController';
+import * as contentCtrl from './controllers/contentController';
 
 import { isAdmin } from './middleware/adminAuth';
 
@@ -30,6 +31,14 @@ app.get('/api/students', authenticate as any, isAdmin as any, studentCtrl.getStu
 app.get('/api/requests', isAdmin, adminCtrl.getRequests);
 app.post('/api/requests/:id/approve', isAdmin , adminCtrl.approveRequest);
 app.post('/api/requests/:id/reject', adminCtrl.rejectRequest);
+
+app.get('/api/content/all', authenticate as any, contentCtrl.getAllContent as any);
+
+// Admin Only
+app.post('/api/content', authenticate as any, isAdmin as any, contentCtrl.createContent as any);
+app.patch('/api/content/:id', authenticate as any, isAdmin as any, contentCtrl.updateContent as any);
+app.patch('/api/content/:id/toggle', authenticate as any, isAdmin as any, contentCtrl.toggleContent as any);
+app.delete('/api/content/:id', authenticate as any, isAdmin as any, contentCtrl.deleteContent as any);
 
 app.get('/', (req, res) => {
     res.send("Backend is running with Prisma 6.2.1");
