@@ -12,7 +12,8 @@
     "moduleResolution": "node16",
     "ignoreDeprecations": "6.0",
     "resolveJsonModule": true,
-    "sourceMap": true
+    "sourceMap": true,
+    "allowJs" : true
   },
   "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]

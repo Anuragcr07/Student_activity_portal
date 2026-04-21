@@ -153,26 +153,43 @@ export default function ReportsPage() {
   };
 
   const generate = async () => {
-    setGenerating(true); setError("");
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/reports/generate`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${localStorage.getItem("auth_token")}` },
-        body: JSON.stringify({ title: reportTitle, reportType: selectedPreset!.id, filters: buildFilters() }),
-      });
-      if (!res.ok) { const d = await res.json(); throw new Error(d.error); }
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url; a.download = `${reportTitle.replace(/\s+/g, "_")}.docx`; a.click();
-      URL.revokeObjectURL(url);
-    } catch (e: any) {
-      setError(e.message);
-    } finally {
-      setGenerating(false);
-    }
-  };
+  setGenerating(true); 
+  setError("");
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/reports/generate`, {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json", 
+        Authorization: `Bearer ${localStorage.getItem("token")}` 
+      },
+      body: JSON.stringify({ 
+        title: reportTitle, 
+        reportType: selectedPreset!.id, 
+        filters: buildFilters() 
+      }),
+    });
 
+    if (!res.ok) {
+      const d = await res.json();
+      throw new Error(d.error || "Generation failed");
+    }
+  const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${reportTitle.replace(/\s+/g, "_")}.pdf`; 
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+
+  } catch (e: any) {
+    setError(e.message);
+  } finally {
+    setGenerating(false);
+  }
+};
   return (
     <>
       <style>{`
@@ -297,8 +314,8 @@ export default function ReportsPage() {
                   {previewing ? "Checking…" : "Preview count"}
                 </button>
                 <button className="btn-generate" onClick={generate} disabled={generating}>
-                  {generating ? "Generating…" : "⬇ Download .docx Report"}
-                </button>
+  {generating ? "Generating PDF..." : "⬇ Download .pdf Report"}
+</button>
               </div>
             </>
           )}
