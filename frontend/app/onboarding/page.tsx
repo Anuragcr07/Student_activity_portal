@@ -171,6 +171,7 @@ export default function OnboardingPage() {
   const [errors, setErrors] = useState<Errors>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
+    const [uploadingIdx, setUploadingIdx] = useState<number | null>(null);
 
   const [personal, setPersonal] = useState<PersonalData>({
     name: "", rollNo: "", class: "", phone: "", dob: "", gender: "", address: "", parentName: "", parentPhone: "",
@@ -184,7 +185,35 @@ export default function OnboardingPage() {
   const [nonTechEvents, setNonTechEvents] = useState<NonTechEvent[]>([emptyNonTech()]);
   const [organizedEvents, setOrganizedEvents] = useState<OrganizedEvent[]>([emptyOrg()]);
 
-  // Persist to localStorage so refresh doesn't lose progress
+  const handleFileUpload = async (index: number, file: File) => {
+    if (file.type !== "application/pdf") {
+      alert("Please upload a PDF file.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      alert("File size should be less than 5MB");
+      return;
+    }
+
+    setUploadingIdx(index);
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      // Calls your backend route: POST /api/upload/certificate
+      const response = await api.post("/upload/certificate", formData);
+      const s3Url = response.data.url;
+
+      setCertifications(prev => prev.map((c, i) => 
+        i === index ? { ...c, credentialUrl: s3Url } : c
+      ));
+    } catch (err) {
+      alert("Failed to upload to S3. Check your backend configuration.");
+    } finally {
+      setUploadingIdx(null);
+    }
+  };
+
   useEffect(() => {
     const saved = localStorage.getItem("onboarding_draft");
     if (saved) {
@@ -300,6 +329,7 @@ const submit = async () => {
       setSubmitting(false);
     }
   };
+
   const progress = ((step - 1) / (STEPS.length - 1)) * 100;
 
   return (
@@ -643,41 +673,67 @@ const submit = async () => {
             )}
 
             {/* ── STEP 4: Certifications ───────────────────────────────────── */}
-            {step === 4 && (
-              <>
-                <div className="ob-card-header">
-                  <div className="ob-card-eyebrow">Step 4 · Certifications</div>
-                  <div className="ob-card-title">Certifications</div>
-                  <div className="ob-card-sub">Online courses, professional certifications, or licenses</div>
-                </div>
-                {errors.list && <div className="list-error">⚠ {errors.list}</div>}
-                {certifications.map((c, i) => (
-                  <div key={i} className="rep-section">
-                    <div className="rep-header">
-                      <div className="rep-title"><span className="rep-num">{i + 1}</span> Certification</div>
-                      {certifications.length > 1 && (
-                        <button className="rep-remove" onClick={() => setCertifications(list => list.filter((_, idx) => idx !== i))}>Remove</button>
-                      )}
-                    </div>
-                    <div className="form-grid">
-                      <Field label="Certification Name" required error={errors[`name_${i}`]} full>
-                        <input className={`form-input${errors[`name_${i}`] ? " error" : ""}`} value={c.name} onChange={e => setCertifications(list => list.map((x, idx) => idx === i ? { ...x, name: e.target.value } : x))} placeholder="e.g. AWS Certified Cloud Practitioner" />
-                      </Field>
-                      <Field label="Issuing Organization" required error={errors[`issuer_${i}`]}>
-                        <input className={`form-input${errors[`issuer_${i}`] ? " error" : ""}`} value={c.issuer} onChange={e => setCertifications(list => list.map((x, idx) => idx === i ? { ...x, issuer: e.target.value } : x))} placeholder="e.g. Amazon Web Services" />
-                      </Field>
-                      <Field label="Issue Date" required error={errors[`issueDate_${i}`]}>
-                        <input type="date" className={`form-input${errors[`issueDate_${i}`] ? " error" : ""}`} value={c.issueDate} onChange={e => setCertifications(list => list.map((x, idx) => idx === i ? { ...x, issueDate: e.target.value } : x))} />
-                      </Field>
-                      <Field label="Credential URL" hint="Optional" full>
-                        <input className="form-input" value={c.credentialUrl} onChange={e => setCertifications(list => list.map((x, idx) => idx === i ? { ...x, credentialUrl: e.target.value } : x))} placeholder="https://..." />
-                      </Field>
-                    </div>
+{step === 4 && (
+            <>
+              <div className="ob-card-header">
+                <div className="ob-card-eyebrow">Step 4 · Certifications</div>
+                <div className="ob-card-title">Certifications</div>
+                <div className="ob-card-sub">Upload PDF certificates (stored on AWS S3)</div>
+              </div>
+
+              {certifications.map((c, i) => (
+                <div key={i} className="rep-section">
+                  <div className="rep-header">
+                    <div className="rep-title"><span className="rep-num">{i + 1}</span> Certification</div>
+                    {certifications.length > 1 && (
+                      <button className="rep-remove" onClick={() => setCertifications(list => list.filter((_, idx) => idx !== i))}>Remove</button>
+                    )}
                   </div>
-                ))}
-                <button className="add-more-btn" onClick={() => setCertifications(list => [...list, emptyCert()])}>+ Add Another Certification</button>
-              </>
-            )}
+                  <div className="form-grid">
+                    <Field label="Certification Name" required full>
+                      <input className="form-input" value={c.name || ""} onChange={e => setCertifications(list => list.map((x, idx) => idx === i ? { ...x, name: e.target.value } : x))} placeholder="AWS, Coursera, etc." />
+                    </Field>
+                    <Field label="Issuing Organization" required>
+                      <input className="form-input" value={c.issuer || ""} onChange={e => setCertifications(list => list.map((x, idx) => idx === i ? { ...x, issuer: e.target.value } : x))} />
+                    </Field>
+                    <Field label="Issue Date" required>
+                      <input type="date" className="form-input" value={c.issueDate || ""} onChange={e => setCertifications(list => list.map((x, idx) => idx === i ? { ...x, issueDate: e.target.value } : x))} />
+                    </Field>
+
+                    <Field label="Upload PDF Certificate" full hint="Saved to S3">
+                      <div style={{ border: '2px dashed #e2e8f0', padding: '15px', borderRadius: '12px', textAlign: 'center', background: '#f8fafc' }}>
+                        <input 
+                          type="file" 
+                          accept=".pdf" 
+                          id={`file-${i}`}
+                          style={{ display: 'none' }}
+                          onChange={(e) => e.target.files?.[0] && handleFileUpload(i, e.target.files[0])}
+                        />
+                        <label htmlFor={`file-${i}`} style={{ cursor: 'pointer', color: '#2563eb', fontWeight: 600 }}>
+                          {uploadingIdx === i ? "⏳ Uploading..." : "📁 Click to upload PDF"}
+                        </label>
+                        {c.credentialUrl && (
+                          <div style={{ marginTop: '8px', color: '#059669', fontSize: '12px' }}>
+                            ✓ File attached. <a href={c.credentialUrl} target="_blank" style={{ textDecoration: 'underline' }}>View</a>
+                          </div>
+                        )}
+                      </div>
+                    </Field>
+
+                    <Field label="Or Paste URL" full>
+                      <input 
+                        className="form-input" 
+                        value={c.credentialUrl || ""} // FIX: Added || "" to prevent Controlled Error
+                        onChange={e => setCertifications(list => list.map((x, idx) => idx === i ? { ...x, credentialUrl: e.target.value } : x))} 
+                        placeholder="https://..." 
+                      />
+                    </Field>
+                  </div>
+                </div>
+              ))}
+              <button className="add-more-btn" onClick={() => setCertifications([...certifications, emptyCert()])}>+ Add Another</button>
+            </>
+          )}
 
             {/* ── STEP 5: Events ───────────────────────────────────────────── */}
             {step === 5 && (
