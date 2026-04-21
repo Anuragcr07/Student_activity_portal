@@ -152,9 +152,12 @@ export default function ReportsPage() {
     }
   };
 
-  const generate = async () => {
+  // Inside your generate function in ReportsPage.tsx:
+const generate = async () => {
+  if (!selectedPreset) return;
   setGenerating(true); 
   setError("");
+  
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/reports/generate`, {
       method: "POST",
@@ -164,24 +167,22 @@ export default function ReportsPage() {
       },
       body: JSON.stringify({ 
         title: reportTitle, 
-        reportType: selectedPreset!.id, 
+        reportType: selectedPreset.id, // CRITICAL: Tells backend which switch case to use
         filters: buildFilters() 
       }),
     });
 
     if (!res.ok) {
       const d = await res.json();
-      throw new Error(d.error || "Generation failed");
+      throw new Error(d.message || "Failed to generate report");
     }
-  const blob = await res.blob();
+
+    const blob = await res.blob();
     const url = URL.createObjectURL(blob);
-    
     const a = document.createElement("a");
     a.href = url;
     a.download = `${reportTitle.replace(/\s+/g, "_")}.pdf`; 
-    document.body.appendChild(a);
     a.click();
-    document.body.removeChild(a);
     URL.revokeObjectURL(url);
 
   } catch (e: any) {
