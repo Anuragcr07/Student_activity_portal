@@ -5,7 +5,11 @@ import { api } from "@/lib/api";
 
 export default function LoginPage() {
   const router = useRouter();
+  
+  // Toggle between "Register/Request" and "Login"
   const [isLoginMode, setIsLoginMode] = useState(false);
+  
+  // Form States
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -22,6 +26,7 @@ export default function LoginPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
+  // 1. Logic for NEW STUDENTS to request access
   const handleRequestAccess = async () => {
     const { name, email, year, rollNo } = formData;
     if (!name || !email || !year || !rollNo) {
@@ -34,12 +39,13 @@ export default function LoginPage() {
       await api.auth.requestAccess({ name, email, year, rollNo, branch: "IT" });
       setSent(true);
     } catch (e: any) {
-      setError(e.response?.data?.message || "Request failed.");
+      setError(e.response?.data?.message || "Request failed. Check your connection.");
     } finally {
       setLoading(false);
     }
   };
 
+  // 2. Logic for APPROVED USERS (Students & Admins) to Login
   const handleLogin = async () => {
     if (!formData.email || !formData.password) {
       setError("Email and Password are required");
@@ -50,7 +56,6 @@ export default function LoginPage() {
     setError("");
 
     try {
-      // res will contain the object returned by your api.ts (token and user)
       const res = await api.auth.login({ 
         email: formData.email, 
         password: formData.password 
@@ -58,18 +63,23 @@ export default function LoginPage() {
       
       const { token, user } = res;
 
-      if (!token) {
-        throw new Error("Invalid server response");
-      }
+      if (!token) throw new Error("Invalid server response");
 
-      // 1. Set cookies for Middleware (middleware.ts)
+      /**
+       * ── SET COOKIES FOR ROOT PAGE & MIDDLEWARE ───────────────────────
+       * Max-age is 24 hours (86400 seconds)
+       */
       document.cookie = `auth_token=${token}; path=/; max-age=86400; SameSite=Lax`;
       document.cookie = `user_role=${user.role}; path=/; max-age=86400; SameSite=Lax`;
       
-      // 2. Set local storage for Axios Interceptors (api.ts)
+      // Important for your RootPage logic
+      const complete = user.isProfileComplete ? "true" : "false";
+      document.cookie = `onboarding_complete=${complete}; path=/; max-age=86400; SameSite=Lax`;
+      
+      // Save token for Axios interceptor
       localStorage.setItem("token", token);
 
-      // 3. Redirect Logic based on Role and Status
+      // 3. Redirect Logic
       if (user.role === 'ADMIN') {
         router.push("/admin");
       } else if (!user.isProfileComplete) {
@@ -78,7 +88,6 @@ export default function LoginPage() {
         router.push("/dashboard");
       }
     } catch (e: any) {
-      console.error("Login component error:", e);
       setError(e.response?.data?.message || "Invalid credentials. Please try again.");
     } finally {
       setLoading(false);
@@ -91,7 +100,7 @@ export default function LoginPage() {
         @import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=DM+Mono:wght@500&display=swap');
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body { font-family: 'Sora', sans-serif; background: #f0f4ff; }
-        .login-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: radial-gradient(ellipse 70% 50% at 20% 10%, #c7d7fe55 0%, transparent 55%), linear-gradient(160deg, #eef2ff 0%, #f0f9ff 50%, #ecfdf5 100%); }
+        .login-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: linear-gradient(160deg, #eef2ff 0%, #f0f9ff 50%, #ecfdf5 100%); }
         .login-card { background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px); border-radius: 24px; padding: 40px; border: 1px solid white; box-shadow: 0 12px 48px rgba(37, 99, 235, 0.1); width: 100%; max-width: 450px; }
         .login-logo { width: 44px; height: 44px; border-radius: 12px; background: linear-gradient(135deg, #1d4ed8, #0891b2); display: grid; place-items: center; font-size: 16px; font-weight: 700; color: #fff; font-family: 'DM Mono'; margin-bottom: 20px; box-shadow: 0 4px 12px rgba(37,99,235,0.3); }
         .login-title { font-size: 24px; font-weight: 800; letter-spacing: -0.5px; margin-bottom: 6px; color: #0f172a; }
@@ -121,7 +130,7 @@ export default function LoginPage() {
                 <>
                   <div className="form-group">
                     <label className="login-label">Full Name</label>
-                    <input name="name" className="login-input" placeholder="Name" value={formData.name} onChange={handleInputChange} />
+                    <input name="name" className="login-input" placeholder="e.g. Anurag Sharma" value={formData.name} onChange={handleInputChange} />
                   </div>
                   <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px' }}>
                     <div className="form-group">
@@ -140,8 +149,8 @@ export default function LoginPage() {
               )}
 
               <div className="form-group">
-                <label className="login-label">Email</label>
-                <input name="email" type="email" className="login-input" placeholder="email@college.edu" value={formData.email} onChange={handleInputChange} />
+                <label className="login-label">College Email</label>
+                <input name="email" type="email" className="login-input" placeholder="name@college.edu" value={formData.email} onChange={handleInputChange} />
               </div>
 
               {isLoginMode && (
@@ -166,10 +175,10 @@ export default function LoginPage() {
             </>
           ) : (
             <div style={{ textAlign: 'center' }}>
-              <div style={{ fontSize: '48px' }}>📬</div>
+              <div style={{ fontSize: '48px', marginBottom: '16px' }}>📬</div>
               <h2 className="login-title">Request Sent!</h2>
-              <p className="login-sub">Check your email for a password setup link once approved.</p>
-              <button className="login-btn" onClick={() => setSent(false)} style={{ background: '#64748b' }}>Back</button>
+              <p className="login-sub">Admin will review your request. Check your email for a setup link once approved.</p>
+              <button className="login-btn" onClick={() => setSent(false)} style={{ background: '#64748b' }}>Edit Details</button>
             </div>
           )}
         </div>

@@ -37,7 +37,6 @@ export default function RequestsPage() {
         return data;
       })
       .then(data => {
-        // DEFENSIVE CHECK: Ensure we only set state if data is an array
         if (Array.isArray(data)) {
           setRequests(data);
         } else {
@@ -59,51 +58,48 @@ export default function RequestsPage() {
     setTimeout(() => setToast(""), 3500);
   };
 
-  const approve = async (id: string) => {
-    setProcessing(id);
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests/${id}/approve`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "Approval failed");
-      
-      showToast("✓ Request approved — setup email sent to student");
-      fetchRequests();
-    } catch (err: any) {
-      showToast(err.message);
-    } finally {
-      setProcessing(null);
-    }
+ 
+  const approve = (id: string) => {
+    setRequests(prev => prev.map(r => r.id === id ? { ...r, status: "approved" } : r));
+    showToast("✓ Approving student... (Email sending in background)");
+
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests/${id}/approve`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+    }).then(res => {
+      if (!res.ok) {
+        showToast("⚠ Approval error. Refreshing list...");
+        fetchRequests(); 
+      }
+    });
   };
 
-  const reject = async () => {
+  
+  const reject = () => {
     if (!rejectModal) return;
-    setProcessing(rejectModal.id);
-    try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests/${rejectModal.id}/reject`, {
-        method: "POST",
-        headers: { 
-          "Content-Type": "application/json", 
-          Authorization: `Bearer ${localStorage.getItem("token")}` 
-        },
-        body: JSON.stringify({ reason: rejectReason }),
-      });
-      if (res.ok) {
-        showToast("Request rejected successfully");
-        setRejectModal(null);
-        setRejectReason("");
+    const targetId = rejectModal.id;
+
+    setRequests(prev => prev.map(r => r.id === targetId ? { ...r, status: "rejected", rejectionReason: rejectReason } : r));
+    setRejectModal(null);
+    showToast("Request rejected");
+
+    fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests/${targetId}/reject`, {
+      method: "POST",
+      headers: { 
+        "Content-Type": "application/json", 
+        Authorization: `Bearer ${localStorage.getItem("token")}` 
+      },
+      body: JSON.stringify({ reason: rejectReason }),
+    }).then(res => {
+      if (!res.ok) {
+        showToast("⚠ Reject failed on server. Refreshing...");
         fetchRequests();
       }
-    } catch (err) {
-      showToast("Network error during rejection");
-    } finally {
-      setProcessing(null);
-    }
+    });
+    
+    setRejectReason("");
   };
 
-  // Ensure requests is always an array for safe filtering
   const safeRequests = Array.isArray(requests) ? requests : [];
   const pendingCount = safeRequests.filter(r => r.status === "pending").length;
   const shown = filter === "all" ? safeRequests : safeRequests.filter(r => r.status === filter);
@@ -192,8 +188,8 @@ export default function RequestsPage() {
                 <div className={`req-status ${req.status}`}>{req.status}</div>
                 {req.status === "pending" && (
                   <div style={{ display: "flex", gap: "8px", marginTop: "12px" }}>
-                    <button className="btn-approve" disabled={processing === req.id} onClick={() => approve(req.id)}>
-                      {processing === req.id ? "..." : "Approve"}
+                    <button className="btn-approve" onClick={() => approve(req.id)}>
+                      Approve
                     </button>
                     <button 
                       onClick={() => setRejectModal({ id: req.id, name: req.name })} 

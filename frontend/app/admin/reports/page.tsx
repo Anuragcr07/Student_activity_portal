@@ -152,9 +152,11 @@ export default function ReportsPage() {
     }
   };
 
-  const generate = async () => {
+const generate = async () => {
+  if (!selectedPreset) return;
   setGenerating(true); 
   setError("");
+  
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/reports/generate`, {
       method: "POST",
@@ -164,25 +166,25 @@ export default function ReportsPage() {
       },
       body: JSON.stringify({ 
         title: reportTitle, 
-        reportType: selectedPreset!.id, 
+        reportType: selectedPreset.id, 
         filters: buildFilters() 
       }),
     });
 
     if (!res.ok) {
-      const d = await res.json();
-      throw new Error(d.error || "Generation failed");
+      const data = await res.json();
+      throw new Error(data.message || "Export failed");
     }
-  const blob = await res.blob();
+
+    const blob = await res.blob();
     const url = URL.createObjectURL(blob);
-    
     const a = document.createElement("a");
     a.href = url;
     a.download = `${reportTitle.replace(/\s+/g, "_")}.pdf`; 
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    URL.revokeObjectURL(url);
+    window.URL.revokeObjectURL(url);
 
   } catch (e: any) {
     setError(e.message);
@@ -310,9 +312,7 @@ export default function ReportsPage() {
               {error && <div className="err-box">⚠ {error}</div>}
 
               <div className="action-row">
-                <button className="btn-preview" onClick={previewReport} disabled={previewing}>
-                  {previewing ? "Checking…" : "Preview count"}
-                </button>
+               
                 <button className="btn-generate" onClick={generate} disabled={generating}>
   {generating ? "Generating PDF..." : "⬇ Download .pdf Report"}
 </button>
