@@ -152,7 +152,6 @@ export default function ReportsPage() {
     }
   };
 
-  // Inside your generate function in ReportsPage.tsx:
 const generate = async () => {
   if (!selectedPreset) return;
   setGenerating(true); 
@@ -167,14 +166,14 @@ const generate = async () => {
       },
       body: JSON.stringify({ 
         title: reportTitle, 
-        reportType: selectedPreset.id, // CRITICAL: Tells backend which switch case to use
+        reportType: selectedPreset.id, 
         filters: buildFilters() 
       }),
     });
 
     if (!res.ok) {
-      const d = await res.json();
-      throw new Error(d.message || "Failed to generate report");
+      const data = await res.json();
+      throw new Error(data.message || "Export failed");
     }
 
     const blob = await res.blob();
@@ -182,8 +181,10 @@ const generate = async () => {
     const a = document.createElement("a");
     a.href = url;
     a.download = `${reportTitle.replace(/\s+/g, "_")}.pdf`; 
+    document.body.appendChild(a);
     a.click();
-    URL.revokeObjectURL(url);
+    document.body.removeChild(a);
+    window.URL.revokeObjectURL(url);
 
   } catch (e: any) {
     setError(e.message);
@@ -311,9 +312,7 @@ const generate = async () => {
               {error && <div className="err-box">⚠ {error}</div>}
 
               <div className="action-row">
-                <button className="btn-preview" onClick={previewReport} disabled={previewing}>
-                  {previewing ? "Checking…" : "Preview count"}
-                </button>
+               
                 <button className="btn-generate" onClick={generate} disabled={generating}>
   {generating ? "Generating PDF..." : "⬇ Download .pdf Report"}
 </button>
