@@ -145,7 +145,6 @@ export const getStudents = async (req: Request, res: Response) => {
             { profile: { rollNo: { contains: search as string, mode: 'insensitive' } } },
           ]
         }),
-        // Filter by profile completion status
         ...(onboarding && { isProfileComplete: onboarding === "true" }),
       },
       // CRITICAL: Include the profile and all nested data

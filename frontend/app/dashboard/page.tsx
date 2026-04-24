@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { api } from "@/lib/api";
 import { Navbar } from "../../components/dashboard/Navbar";
 import { HeroSection } from "../../components/dashboard/HeroSection";
@@ -9,30 +9,78 @@ import { PlacementsSection, SeminarsSection, HackathonsSection, Footer } from ".
 export default function DashboardPage() {
   const [content, setContent] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
+    const handleScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", handleScroll);
+    
     api.content.getAll()
       .then(res => setContent(Array.isArray(res.data) ? res.data : []))
       .finally(() => setLoading(false));
+
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Filtering data for specific sections
+  const scrollToSection = (id: string) => {
+    const element = document.getElementById(id);
+    if (element) {
+      const offset = 80;
+      const bodyRect = document.body.getBoundingClientRect().top;
+      const elementRect = element.getBoundingClientRect().top;
+      const elementPosition = elementRect - bodyRect;
+      const offsetPosition = elementPosition - offset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth"
+      });
+    }
+  };
+
   const faculty = content.filter(i => i.type === "FACULTY");
   const placements = content.filter(i => i.type === "PLACEMENT");
   const seminars = content.filter(i => i.type === "SEMINAR" || i.type === "WEBINAR");
   const hackathons = content.filter(i => i.type === "HACKATHON");
 
   return (
-    <div className="page-bg">
-      <Navbar studentName="Student" studentBatch="IT Department" scrolled={false} active="about" onScrollTo={() => {}} />
-      <div className="wrap">
-        <HeroSection />
-        <FacultyGrid data={faculty} loading={loading} />
-        <PlacementsSection data={placements} />
-        <div className="wrap"><SeminarsSection data={seminars} /></div>
-        <HackathonsSection data={hackathons} />
-        <Footer />
+    <div className="dashboard-root">
+      <style>{`
+        .dashboard-root { background: #f8fafc; min-height: 100vh; font-family: 'Inter', sans-serif; }
+        .content-container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+        .section-spacer { padding: 80px 0; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+      `}</style>
+      
+      <Navbar 
+        studentName="Anurag Singh" 
+        studentBatch="2022-26" 
+        scrolled={scrolled} 
+        active="home" 
+        onScrollTo={scrollToSection} 
+      />
+
+      <div className="content-container">
+        <HeroSection studentName="Anurag" batch="2022-26" />
+        
+        <div id="faculty" className="section-spacer">
+          <FacultyGrid data={faculty} loading={loading} />
+        </div>
+
+        <div id="placements" className="section-spacer">
+          <PlacementsSection data={placements} />
+        </div>
+
+        <div id="seminars" className="section-spacer">
+          <SeminarsSection data={seminars} />
+        </div>
+
+        <div id="hackathons" className="section-spacer">
+          <HackathonsSection data={hackathons} />
+        </div>
       </div>
+      
+      <Footer />
     </div>
   );
 }

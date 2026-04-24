@@ -1,60 +1,75 @@
 "use client";
 
-interface HeroSectionProps {
-  studentName?: string;
-  batch?: string;
-}
-
-export function HeroSection({ studentName = "Anurag", batch = "2022" }: HeroSectionProps) {
+export function HeroSection({ studentName, batch }: any) {
   return (
-    <div className="hero">
+    <div className="hero-card">
       <style>{`
-        .hero {
-          margin: 24px 0; border-radius: 28px; overflow: hidden;
-          position: relative; padding: 64px 72px;
-          min-height: 300px; display: flex; align-items: center; justify-content: space-between; gap: 40px;
-          background: #0c1225;
-          animation: fadeUp 0.7s ease 0.1s both;
+        .hero-card {
+          margin-top: 100px; padding: 60px; border-radius: 32px;
+          background: #0f172a; position: relative; overflow: hidden;
+          color: white; display: flex; justify-content: space-between; align-items: center;
         }
-        .hero-blob1 { position: absolute; width: 500px; height: 500px; border-radius: 50%; background: radial-gradient(circle,#2563eb28 0%,transparent 70%); top: -180px; right: 80px; animation: blobMove 12s ease-in-out infinite; }
-        .hero-blob2 { position: absolute; width: 350px; height: 350px; border-radius: 50%; background: radial-gradient(circle,#0891b220 0%,transparent 70%); bottom: -100px; left: 280px; animation: blobMove 15s ease-in-out infinite reverse; }
-        .hero-blob3 { position: absolute; width: 200px; height: 200px; border-radius: 50%; background: radial-gradient(circle,#05966918 0%,transparent 70%); top: 20px; left: 60%; animation: blobMove 10s ease-in-out infinite 2s; }
-        .hero-dots { position: absolute; inset: 0; background-image: radial-gradient(circle,rgba(255,255,255,0.06) 1px,transparent 1px); background-size: 28px 28px; }
-        .hero-content { position: relative; flex: 1; }
-        .hero-eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 10px; font-weight: 700; letter-spacing: 2.5px; text-transform: uppercase; color: #60a5fa; margin-bottom: 20px; font-family: 'DM Mono', monospace; animation: fadeUp 0.6s ease 0.3s both; }
-        .hero-eyebrow::before { content: ''; width: 20px; height: 1px; background: #60a5fa; display: block; }
-        .hero-title { font-size: 54px; font-weight: 900; color: #fff; line-height: 1.0; letter-spacing: -3px; margin-bottom: 16px; animation: fadeUp 0.6s ease 0.4s both; }
-        .hero-title span { background: linear-gradient(135deg,#60a5fa,#38bdf8,#34d399); background-size: 200% auto; -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; animation: shimmer 4s linear infinite; }
-        .hero-sub { font-size: 15px; color: #94a3b8; line-height: 1.65; max-width: 400px; margin-bottom: 28px; animation: fadeUp 0.6s ease 0.5s both; }
-        .hero-pills { display: flex; gap: 8px; flex-wrap: wrap; animation: fadeUp 0.6s ease 0.6s both; }
-        .hero-visual { position: relative; flex-shrink: 0; animation: fadeUp 0.6s ease 0.4s both; }
-        .hero-orb { width: 160px; height: 160px; border-radius: 50%; border: 1px solid rgba(255,255,255,0.07); display: grid; place-items: center; position: relative; animation: spin 16s linear infinite; }
-        .hero-orb::before { content: ''; position: absolute; inset: -20px; border-radius: 50%; border: 1px dashed rgba(96,165,250,0.15); }
-        .hero-orb::after { content: ''; position: absolute; inset: -40px; border-radius: 50%; border: 1px dashed rgba(96,165,250,0.08); }
-        .hero-orb-inner { font-size: 56px; animation: spin 16s linear infinite reverse; }
-        @media (max-width: 900px) { .hero { padding: 40px; } .hero-title { font-size: 36px; } .hero-visual { display: none; } }
+        .hero-bg-glow {
+          position: absolute; width: 400px; height: 400px;
+          background: radial-gradient(circle, rgba(37, 99, 235, 0.4) 0%, transparent 70%);
+          top: -150px; right: -100px; pointer-events: none;
+        }
+        .hero-tag {
+          display: inline-flex; align-items: center; gap: 8px;
+          background: rgba(255,255,255,0.1); padding: 6px 14px;
+          border-radius: 100px; font-size: 12px; font-weight: 600;
+          color: #93c5fd; border: 1px solid rgba(255,255,255,0.1); margin-bottom: 24px;
+        }
+        .hero-h1 { font-size: 52px; font-weight: 800; letter-spacing: -2px; line-height: 1.1; margin-bottom: 16px; }
+        .hero-h1 span { background: linear-gradient(to right, #60a5fa, #a78bfa); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .hero-p { color: #94a3b8; font-size: 18px; max-width: 500px; line-height: 1.6; }
+        
+        .hero-stats { display: flex; gap: 32px; margin-top: 40px; }
+        .stat-item { display: flex; flex-direction: column; }
+        .stat-val { font-size: 24px; font-weight: 800; color: white; }
+        .stat-lbl { font-size: 12px; color: #64748b; text-transform: uppercase; font-weight: 700; }
+        
+        @media (max-width: 900px) {
+          .hero-card { padding: 40px 30px; flex-direction: column; text-align: center; align-items: center; }
+          .hero-p { margin: 0 auto; }
+          .hero-stats { justify-content: center; }
+        }
       `}</style>
-
-      <div className="hero-blob1" />
-      <div className="hero-blob2" />
-      <div className="hero-blob3" />
-      <div className="hero-dots" />
-      <div className="hero-content">
-        <div className="hero-eyebrow">Department of Information Technology</div>
-        <div className="hero-title">
-          Welcome back,<br /><span>{studentName}.</span>
+      
+      <div className="hero-bg-glow" />
+      
+      <div className="hero-left">
+        <div className="hero-tag">
+          <span style={{ width: 8, height: 8, background: '#22c55e', borderRadius: '50%' }}></span>
+          System Status: Operational
         </div>
-        <div className="hero-sub">
-          Stay updated with everything happening in your department — events, faculty, placements, and more.
-        </div>
-        <div className="hero-pills">
-          <span className="pill pill-blue">◈ Active Student</span>
-          <span className="pill pill-cyan">◉ IT — {batch}</span>
-          <span className="pill pill-green">◆ Profile Complete</span>
+        <h1 className="hero-h1">Welcome back,<br /><span>{studentName}.</span></h1>
+        <p className="hero-p">Access your academic resources, connect with faculty, and track your career milestones all in one place.</p>
+        
+        <div className="hero-stats">
+          <div className="stat-item">
+            <span className="stat-val">3rd Year</span>
+            <span className="stat-lbl">Academic Level</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-val">IT Dept</span>
+            <span className="stat-lbl">Department</span>
+          </div>
+          <div className="stat-item">
+            <span className="stat-val">8.5</span>
+            <span className="stat-lbl">Current CGPA</span>
+          </div>
         </div>
       </div>
-      <div className="hero-visual">
-        <div className="hero-orb"><span className="hero-orb-inner">🏛️</span></div>
+      
+      <div className="hero-right">
+        {/* Abstract Decorative Element */}
+        <div style={{ 
+          width: 200, height: 200, borderRadius: '40px', border: '1px solid rgba(255,255,255,0.1)',
+          transform: 'rotate(15deg)', display: 'grid', placeItems: 'center', background: 'rgba(255,255,255,0.03)'
+        }}>
+           <div style={{ width: 140, height: 140, borderRadius: '30px', background: 'rgba(37,99,235,0.2)', border: '1px solid rgba(37,99,235,0.3)' }}></div>
+        </div>
       </div>
     </div>
   );
