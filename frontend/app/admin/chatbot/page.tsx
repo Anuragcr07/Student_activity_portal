@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 
+
 export default function SimpleChatbot() {
   const [messages, setMessages] = useState([
     { role: "assistant", text: "Hi! How can I help you?" },
