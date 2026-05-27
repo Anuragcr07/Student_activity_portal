@@ -64,25 +64,24 @@ const MOCK: OverviewStats = {
 };
 
 // ── Animated counter ──────────────────────────────────────────────────────────
-function useCounter(target: number, duration = 1200) {
+function useCounter(target: number, duration = 1000) {
   const [val, setVal] = useState(0);
-  const started = useRef(false);
+
   useEffect(() => {
-    if (target === 0 || started.current) return;
-    started.current = true;
-    const steps = 50;
-    const inc = target / steps;
-    let cur = 0;
-    const t = setInterval(() => {
-      cur = Math.min(cur + inc, target);
-      setVal(Math.round(cur));
-      if (cur >= target) clearInterval(t);
-    }, duration / steps);
-    return () => clearInterval(t);
-  }, [target, duration]);
+    let startTimestamp: number | null = null;
+    const step = (timestamp: number) => {
+      if (!startTimestamp) startTimestamp = timestamp;
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      setVal(Math.floor(progress * target));
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      }
+    };
+    window.requestAnimationFrame(step);
+  }, [target, duration]); // This ensures it reruns when 'target' changes from 0 to actual data
+
   return val;
 }
-
 // ── KPI Card ──────────────────────────────────────────────────────────────────
 function KpiCard({ label, value, sub, accent, icon, onClick }: {
   label: string; value: number; sub: string; accent: string; icon: string; onClick?: () => void;
@@ -181,19 +180,30 @@ export default function AdminOverviewPage() {
   const [usingMock, setUsingMock] = useState(true);
   const [timeRange, setTimeRange] = useState<"7d" | "30d" | "all">("30d");
 
-  useEffect(() => {
-    const token = localStorage.getItem("auth_token");
-    if (!token || !process.env.NEXT_PUBLIC_API_URL) return;
+useEffect(() => {
+  // Use "token" as that's what your login page saves
+  const token = localStorage.getItem("token"); 
+  if (!token) return;
 
-    setLoading(true);
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/stats?range=${timeRange}`, {
-      headers: { Authorization: `Bearer ${token}` },
+  setLoading(true);
+  fetch(`${process.env.NEXT_PUBLIC_API_URL}/admin/stats`, {
+    headers: { Authorization: `Bearer ${token}` },
+  })
+    .then(r => {
+      if (!r.ok) throw new Error("Unauthorized or server error");
+      return r.json();
     })
-      .then(r => { if (!r.ok) throw new Error("failed"); return r.json(); })
-      .then(data => { setStats(data); setUsingMock(false); })
-      .catch(() => { setStats(MOCK); setUsingMock(true); })
-      .finally(() => setLoading(false));
-  }, [timeRange]);
+    .then(data => {
+      setStats(data);
+      setUsingMock(false);
+    })
+    .catch((err) => {
+      console.error("Dashboard fetch failed:", err);
+      // Fallback to mock so UI doesn't look empty during dev
+      setUsingMock(true); 
+    })
+    .finally(() => setLoading(false));
+}, []);
 
   const pct = Math.round((stats.onboardingDone / Math.max(stats.totalStudents, 1)) * 100);
   const accentBlue = "#185FA5";

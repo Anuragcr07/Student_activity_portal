@@ -88,3 +88,90 @@ export const rejectRequest = async (req: Request, res: Response) => {
     res.status(500).json({ message: "Rejection failed." });
   }
 };
+
+export const getAdminStats = async (req: Request, res: Response) => {
+  try {
+    // 1. Basic Counts
+    const [
+      totalStudents,
+      onboardingDone,
+      pendingRequests,
+      totalTechEvents,
+      totalCertifications,
+      totalAchievements,
+      hackathonWinners
+    ] = await Promise.all([
+      prisma.user.count({ where: { role: 'STUDENT' } }),
+      prisma.user.count({ where: { role: 'STUDENT', isProfileComplete: true } }),
+      prisma.joinRequest.count({ where: { status: 'pending' } }),
+      prisma.techEvent.count(),
+      prisma.certification.count(),
+      prisma.achievement.count(),
+      prisma.techEvent.count({ where: { role: { equals: 'winner', mode: 'insensitive' } } })
+    ]);
+
+    // 2. Average CGPA
+    const avgCgpaData = await prisma.profile.aggregate({
+      _avg: { cgpa: true }
+    });
+
+    // 3. Students by Class
+    const byClassRaw = await prisma.profile.groupBy({
+      by: ['class'],
+      _count: { _all: true }
+    });
+    const byClass = byClassRaw.map(item => ({
+      class: item.class,
+      count: item._count._all
+    }));
+
+    // 4. Top Skills Aggregation (Post-processing required for String[])
+    const allProfiles = await prisma.profile.findMany({ select: { skills: true } });
+    const skillCounts: Record<string, number> = {};
+    allProfiles.forEach(p => {
+      p.skills.forEach(skill => {
+        skillCounts[skill] = (skillCounts[skill] || 0) + 1;
+      });
+    });
+    const topSkills = Object.entries(skillCounts)
+      .map(([skill, count]) => ({ skill, count }))
+      .sort((a, b) => b.count - a.count)
+      .slice(0, 8);
+
+    // 5. Recent Students
+    const recentUsers = await prisma.user.findMany({
+      where: { role: 'STUDENT' },
+      take: 6,
+      orderBy: { createdAt: 'desc' },
+      include: { profile: { select: { name: true, class: true } } }
+    });
+    const recentStudents = recentUsers.map(u => ({
+      name: u.profile?.name || "New User",
+      email: u.email,
+      class: u.profile?.class || "N/A",
+      createdAt: u.createdAt,
+      onboardingDone: u.isProfileComplete
+    }));
+
+    // 6. Monthly Registrations (Last 6 months)
+    const stats = {
+      totalStudents,
+      onboardingDone,
+      pendingRequests,
+      totalTechEvents,
+      totalCertifications,
+      totalAchievements,
+      hackathonWinners,
+      avgCgpa: avgCgpaData._avg.cgpa || 0,
+      byClass,
+      topSkills,
+      recentStudents,
+      monthlyRegistrations: [] // You can expand this with a group-by date query if needed
+    };
+
+    res.json(stats);
+  } catch (error) {
+    console.error("Stats Error:", error);
+    res.status(500).json({ message: "Failed to fetch dashboard stats" });
+  }
+};

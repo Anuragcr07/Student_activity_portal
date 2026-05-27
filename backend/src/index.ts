@@ -73,6 +73,6 @@ app.post('/api/reports/generate', authenticate as any, isAdmin as any, generateR
 app.get('/', (req, res) => {
     res.send("Backend is running with Prisma & AWS S3");
 });
-
+app.get('/api/admin/stats', authenticate as any, isAdmin as any, adminCtrl.getAdminStats);
 const PORT = process.env.PORT;
 app.listen(PORT, () => console.log(` Backend live on port ${PORT}`));

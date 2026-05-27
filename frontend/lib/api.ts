@@ -1,8 +1,6 @@
 import axios from "axios";
-import dotenv from "dotenv";
-dotenv.config();
 
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;;
+const BASE_URL = "http://localhost:5001/api";
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
