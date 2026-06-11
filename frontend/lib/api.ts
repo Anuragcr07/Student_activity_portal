@@ -1,10 +1,6 @@
 import axios from "axios";
-<<<<<<< HEAD
 
 const BASE_URL = "http://localhost:5001/api";
-=======
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL;;
->>>>>>> 4aa8db71aa9a145cb80eecaad0225e37a803bc3d
 
 const apiClient = axios.create({
   baseURL: BASE_URL,

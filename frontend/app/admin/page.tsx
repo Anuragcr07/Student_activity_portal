@@ -24,29 +24,29 @@ interface OverviewStats {
 
 // ── Mock data (shown until backend is connected) ───────────────────────────────
 const MOCK: OverviewStats = {
-  totalStudents: 124,
-  onboardingDone: 89,
-  pendingRequests: 6,
-  totalTechEvents: 213,
-  totalCertifications: 178,
-  totalAchievements: 94,
-  hackathonWinners: 31,
-  avgCgpa: 7.8,
+  totalStudents: 0,
+  onboardingDone: 0,
+  pendingRequests: 0,
+  totalTechEvents: 0,
+  totalCertifications: 0,
+  totalAchievements: 0,
+  hackathonWinners: 0,
+  avgCgpa: 0,
   byClass: [
-    { class: "FY-IT", count: 38 },
-    { class: "SY-IT", count: 32 },
-    { class: "TE-IT", count: 28 },
-    { class: "BE-IT", count: 26 },
+    { class: "FY-IT", count: 0 },
+    { class: "SY-IT", count: 0 },
+    { class: "TE-IT", count: 0 },
+    { class: "BE-IT", count: 0 },
   ],
   topSkills: [
-    { skill: "Python", count: 68 },
-    { skill: "React", count: 54 },
-    { skill: "Java", count: 47 },
-    { skill: "SQL", count: 43 },
-    { skill: "Node.js", count: 39 },
-    { skill: "C++", count: 35 },
-    { skill: "AWS", count: 28 },
-    { skill: "Docker", count: 21 },
+    { skill: "Python", count: 0 },
+    { skill: "React", count: 0 },
+    { skill: "Java", count: 0 },
+    { skill: "SQL", count: 0 },
+    { skill: "Node.js", count: 0 },
+    { skill: "C++", count: 0 },
+    { skill: "AWS", count: 0 },
+    { skill: "Docker", count: 0 },
   ],
   recentStudents: [
     { name: "Anurag Sharma", email: "anurag@it.edu", class: "TE-IT", createdAt: new Date(Date.now() - 1000 * 60 * 25).toISOString(), onboardingDone: true },
@@ -122,7 +122,7 @@ function KpiCard({ label, value, sub, accent, icon, onClick }: {
   );
 }
 
-// ── Mini bar chart ────────────────────────────────────────────────────────────
+
 function MiniBarChart({ data, color }: { data: { label: string; value: number }[]; color: string }) {
   const max = Math.max(...data.map(d => d.value), 1);
   return (
@@ -143,7 +143,7 @@ function MiniBarChart({ data, color }: { data: { label: string; value: number }[
   );
 }
 
-// ── Donut chart ───────────────────────────────────────────────────────────────
+
 function DonutChart({ done, total, accent }: { done: number; total: number; accent: string }) {
   const pct = total > 0 ? Math.round((done / total) * 100) : 0;
   const r = 38, circ = 2 * Math.PI * r;
