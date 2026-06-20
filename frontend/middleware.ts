@@ -25,7 +25,7 @@ export function middleware(request: NextRequest) {
   }
 
   // 3. PROTECT STUDENT ROUTES: Prevent logged-out users or Admins from entering student areas
-  const studentRoutes = ['/dashboard', '/onboarding'];
+  const studentRoutes = ['/dashboard', '/onboarding', '/resume-analysis'];
   const isStudentRoute = studentRoutes.some(path => pathname.startsWith(path));
 
   if (isStudentRoute) {
