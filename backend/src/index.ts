@@ -25,6 +25,8 @@ const upload = multer({
   limits: { fileSize: 5 * 1024 * 1024 } // 5MB Limit
 });
 
+const RESUME_MATCH_ENDPOINT = `${process.env.RESUME_SERVER_URL}/match/all-domains`;
+
 app.post('/api/auth/request-access', authCtrl.requestAccess); 
 app.post('/api/auth/setup-password', authCtrl.setupPassword);
 app.post('/api/auth/login', authCtrl.login);
@@ -69,6 +71,36 @@ app.post('/api/upload/certificate', authenticate as any, upload.single('file'), 
     res.status(500).json({ message: "Upload to AWS S3 failed", error: err.message });
   }
 });
+
+app.post('/api/resume-analysis', upload.single('resume'), async (req: any, res) => {
+  try {
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({ error: 'Missing PDF file.' });
+    }
+
+    const forwardedFormData = new FormData();
+    const resumeBlob = new Blob([file.buffer], { type: file.mimetype });
+    forwardedFormData.append('resume', resumeBlob, file.originalname);
+
+    const upstreamResponse = await fetch(RESUME_MATCH_ENDPOINT, {
+      method: 'POST',
+      body: forwardedFormData,
+    });
+
+    const responseText = await upstreamResponse.text();
+    const contentType = upstreamResponse.headers.get('content-type') || 'text/plain';
+
+    return res.status(upstreamResponse.status).set('content-type', contentType).send(responseText);
+  } catch (error) {
+    console.error('Resume analysis proxy error:', error);
+    return res.status(500).json({
+      error: error instanceof Error ? error.message : 'Failed to forward resume analysis request.',
+    });
+  }
+});
+
 app.post('/api/reports/generate', authenticate as any, isAdmin as any, generateReport as any);
 app.get('/', (req, res) => {
     res.send("Backend is running with Prisma & AWS S3");

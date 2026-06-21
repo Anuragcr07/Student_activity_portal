@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-const DIRECT_MATCH_ENDPOINT = process.env.NEXT_PUBLIC_MATCH_ANALYSIS_URL;
+const DIRECT_MATCH_ENDPOINT = `${process.env.NEXT_PUBLIC_API_URL}/resume-analysis`;
 
 type ResumeMatch = {
   domain: string;
