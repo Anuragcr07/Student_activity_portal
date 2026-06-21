@@ -1,3 +1,449 @@
+"use client";
+
+import { useState } from "react";
+
+const DIRECT_MATCH_ENDPOINT = process.env.NEXT_PUBLIC_MATCH_ANALYSIS_URL;
+
+type ResumeMatch = {
+  domain: string;
+  domain_fit: number;
+  overall_score: number;
+};
+
+type AnalysisResponse = {
+  status?: string;
+  results?: ResumeMatch[];
+};
+
 export default function ResumeAnalysisPage() {
-  return <main className="min-h-screen bg-white" />;
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
+  const [statusMessage, setStatusMessage] = useState(
+    "Upload a PDF resume to begin analysis.",
+  );
+  const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
+  const [rawResult, setRawResult] = useState<string>("");
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0] ?? null;
+
+    if (!file) {
+      setSelectedFile(null);
+      return;
+    }
+
+    if (file.type !== "application/pdf") {
+      setSelectedFile(null);
+      setStatusMessage("Please choose a PDF file.");
+      return;
+    }
+
+    setSelectedFile(file);
+    setStatusMessage(`Ready to analyze ${file.name}.`);
+    setAnalysis(null);
+    setRawResult("");
+  };
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (!selectedFile) {
+      setStatusMessage("Select a PDF resume before submitting.");
+      return;
+    }
+
+    setIsUploading(true);
+    setStatusMessage("Sending resume for analysis...");
+    setAnalysis(null);
+    setRawResult("");
+
+    try {
+      const formData = new FormData();
+      formData.append("resume", selectedFile);
+
+      if (!DIRECT_MATCH_ENDPOINT) {
+        throw new Error("Resume analysis endpoint is not configured.");
+      }
+
+      const response = await fetch(DIRECT_MATCH_ENDPOINT, {
+        method: "POST",
+        body: formData,
+      });
+
+      const responseText = await response.text();
+
+      if (!response.ok) {
+        throw new Error(
+          responseText || `Request failed with status ${response.status}`,
+        );
+      }
+
+      try {
+        const parsed = JSON.parse(responseText) as AnalysisResponse;
+        setAnalysis(parsed);
+        setStatusMessage("Resume uploaded successfully.");
+      } catch {
+        setRawResult(responseText || "No response body returned.");
+        setStatusMessage("Resume uploaded successfully.");
+      }
+    } catch (error) {
+      setStatusMessage(
+        error instanceof Error ? error.message : "Failed to upload resume.",
+      );
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
+  return (
+    <main className="resume-analysis-page">
+      <style>{`
+        .resume-analysis-page {
+          min-height: 100vh;
+          padding: 48px 20px;
+          background: radial-gradient(circle at top, #eff6ff 0%, #f8fafc 45%, #ffffff 100%);
+          color: #0f172a;
+          font-family: Inter, system-ui, sans-serif;
+        }
+        .resume-shell {
+          max-width: 860px;
+          margin: 0 auto;
+        }
+        .hero-card {
+          background: rgba(255, 255, 255, 0.9);
+          border: 1px solid rgba(226, 232, 240, 0.9);
+          border-radius: 28px;
+          box-shadow: 0 24px 80px rgba(15, 23, 42, 0.08);
+          overflow: hidden;
+        }
+        .hero-top {
+          padding: 32px 32px 18px;
+          background: linear-gradient(135deg, #0f172a 0%, #1d4ed8 55%, #2563eb 100%);
+          color: #fff;
+        }
+        .eyebrow {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          padding: 8px 12px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.12);
+          font-size: 12px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+        .hero-title {
+          margin: 18px 0 10px;
+          font-size: clamp(30px, 4vw, 46px);
+          line-height: 1.05;
+          letter-spacing: -0.04em;
+        }
+        .hero-copy {
+          margin: 0;
+          max-width: 60ch;
+          color: rgba(255, 255, 255, 0.84);
+          font-size: 15px;
+          line-height: 1.6;
+        }
+        .hero-body {
+          padding: 28px 32px 32px;
+        }
+        .upload-box {
+          border: 1.5px dashed #cbd5e1;
+          border-radius: 22px;
+          background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+          padding: 28px;
+        }
+        .upload-label {
+          display: block;
+          font-size: 14px;
+          font-weight: 700;
+          color: #0f172a;
+          margin-bottom: 10px;
+        }
+        .upload-input {
+          width: 100%;
+          display: block;
+          padding: 14px;
+          border-radius: 14px;
+          border: 1px solid #cbd5e1;
+          background: #fff;
+          color: #334155;
+        }
+        .meta-row {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 12px;
+          margin-top: 14px;
+          font-size: 13px;
+          color: #475569;
+        }
+        .meta-chip {
+          padding: 8px 12px;
+          border-radius: 999px;
+          background: #eff6ff;
+          color: #1d4ed8;
+          font-weight: 700;
+        }
+        .actions-row {
+          display: flex;
+          gap: 12px;
+          margin-top: 22px;
+          flex-wrap: wrap;
+        }
+        .submit-btn {
+          border: none;
+          border-radius: 14px;
+          padding: 14px 18px;
+          background: linear-gradient(135deg, #2563eb, #0f172a);
+          color: #fff;
+          font-size: 14px;
+          font-weight: 800;
+          cursor: pointer;
+          transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+          box-shadow: 0 12px 28px rgba(37, 99, 235, 0.25);
+        }
+        .submit-btn:hover:not(:disabled) {
+          transform: translateY(-1px);
+        }
+        .submit-btn:disabled {
+          opacity: 0.65;
+          cursor: not-allowed;
+        }
+        .status-card {
+          margin-top: 18px;
+          padding: 16px 18px;
+          border-radius: 18px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+        }
+        .status-title {
+          margin: 0 0 6px;
+          font-size: 12px;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+          color: #64748b;
+        }
+        .status-text {
+          margin: 0;
+          color: #0f172a;
+          line-height: 1.6;
+          word-break: break-word;
+        }
+        .result-box {
+          margin-top: 14px;
+          padding: 16px 18px;
+          border-radius: 18px;
+          background: #0f172a;
+          color: #e2e8f0;
+          overflow: auto;
+          white-space: pre-wrap;
+          word-break: break-word;
+          font-size: 13px;
+          line-height: 1.6;
+        }
+        .results-section {
+          margin-top: 18px;
+        }
+        .results-header {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          align-items: center;
+          margin-bottom: 12px;
+        }
+        .results-title {
+          margin: 0;
+          font-size: 18px;
+          font-weight: 800;
+          letter-spacing: -0.02em;
+          color: #0f172a;
+        }
+        .results-subtitle {
+          margin: 4px 0 0;
+          color: #64748b;
+          font-size: 13px;
+        }
+        .results-grid {
+          display: grid;
+          gap: 14px;
+        }
+        .match-card {
+          border-radius: 22px;
+          padding: 18px;
+          background: rgba(255, 255, 255, 0.95);
+          border: 1px solid #e2e8f0;
+          box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06);
+        }
+        .match-top {
+          display: flex;
+          justify-content: space-between;
+          gap: 12px;
+          align-items: flex-start;
+          margin-bottom: 12px;
+        }
+        .match-domain {
+          margin: 0;
+          font-size: 20px;
+          line-height: 1.1;
+          font-weight: 800;
+          color: #0f172a;
+        }
+        .match-label {
+          margin: 6px 0 0;
+          color: #475569;
+          font-size: 13px;
+          line-height: 1.5;
+        }
+        .match-badge {
+          flex: 0 0 auto;
+          padding: 8px 12px;
+          border-radius: 999px;
+          background: #eff6ff;
+          color: #1d4ed8;
+          font-size: 12px;
+          font-weight: 800;
+          white-space: nowrap;
+        }
+        .match-stats {
+          display: grid;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 10px;
+          margin-top: 16px;
+        }
+        .stat {
+          padding: 12px;
+          border-radius: 16px;
+          background: #f8fafc;
+          border: 1px solid #e2e8f0;
+        }
+        .stat-label {
+          margin: 0 0 4px;
+          color: #64748b;
+          font-size: 11px;
+          font-weight: 800;
+          letter-spacing: 0.08em;
+          text-transform: uppercase;
+        }
+        .stat-value {
+          margin: 0;
+          color: #0f172a;
+          font-size: 15px;
+          font-weight: 800;
+        }
+        .match-footer {
+          margin-top: 14px;
+          padding-top: 14px;
+          border-top: 1px solid #e2e8f0;
+          display: flex;
+          flex-wrap: wrap;
+          gap: 10px 16px;
+          color: #475569;
+          font-size: 13px;
+        }
+        @media (max-width: 640px) {
+          .hero-top, .hero-body { padding-left: 20px; padding-right: 20px; }
+          .upload-box { padding: 20px; }
+          .match-top { flex-direction: column; }
+          .match-stats { grid-template-columns: 1fr; }
+        }
+      `}</style>
+
+      <div className="resume-shell">
+        <section className="hero-card">
+          <div className="hero-top">
+            <span className="eyebrow">Resume Analysis</span>
+            <h1 className="hero-title">
+              Upload your PDF resume for domain matching.
+            </h1>
+          </div>
+
+          <div className="hero-body">
+            <form onSubmit={handleSubmit}>
+              <div className="upload-box">
+                <label className="upload-label" htmlFor="resume-upload">
+                  Resume PDF
+                </label>
+                <input
+                  id="resume-upload"
+                  className="upload-input"
+                  type="file"
+                  accept="application/pdf,.pdf"
+                  onChange={handleFileChange}
+                />
+
+                <div className="meta-row">
+                  <span className="meta-chip">PDF only</span>
+                  <span>
+                    {selectedFile ? selectedFile.name : "No file selected"}
+                  </span>
+                </div>
+
+                <div className="actions-row">
+                  <button
+                    className="submit-btn"
+                    type="submit"
+                    disabled={isUploading || !selectedFile}
+                  >
+                    {isUploading ? "Uploading..." : "Analyze Resume"}
+                  </button>
+                </div>
+              </div>
+
+              <div className="status-card">
+                <p className="status-title">Status</p>
+                <p className="status-text">{statusMessage}</p>
+              </div>
+
+              {analysis?.results?.length ? (
+                <section className="results-section" aria-live="polite">
+                  <div className="results-header">
+                    <div>
+                      <h2 className="results-title">Matched domains</h2>
+                      <p className="results-subtitle">
+                        Showing the ranked response returned by the analysis
+                        service.
+                      </p>
+                    </div>
+                    <span className="meta-chip">{analysis.status || "ok"}</span>
+                  </div>
+
+                  <div className="results-grid">
+                    {analysis.results.map((match) => (
+                      <article key={match.domain} className="match-card">
+                        <div className="match-top">
+                          <div>
+                            <h3 className="match-domain">{match.domain}</h3>
+                            <p className="match-label">
+                              Ranked result from the updated analysis service.
+                            </p>
+                          </div>
+                          <div className="match-badge">
+                            {match.domain_fit.toFixed(1)}% domain fit
+                          </div>
+                        </div>
+
+                        <div className="match-stats">
+                          <div className="stat">
+                            <p className="stat-label">Overall score</p>
+                            <p className="stat-value">
+                              {match.overall_score.toFixed(1)}
+                            </p>
+                          </div>
+                        </div>
+                      </article>
+                    ))}
+                  </div>
+                </section>
+              ) : rawResult ? (
+                <pre className="result-box">{rawResult}</pre>
+              ) : null}
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }
