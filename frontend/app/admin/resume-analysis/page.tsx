@@ -8,7 +8,7 @@ export default function AdminResumeAnalysisPage() {
   const [selectedZip, setSelectedZip] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [statusMessage, setStatusMessage] = useState(
-    "Upload a ZIP file containing resumes to begin processing.",
+    "Upload a ZIP file containing job descriptions to begin processing.",
   );
   const [rawResult, setRawResult] = useState("");
 
@@ -50,7 +50,7 @@ export default function AdminResumeAnalysisPage() {
     }
 
     setIsUploading(true);
-    setStatusMessage("Uploading ZIP to backend...");
+    setStatusMessage("Uploading ZIP...");
     setRawResult("");
 
     try {
@@ -261,9 +261,6 @@ export default function AdminResumeAnalysisPage() {
 
                 <div className="meta-row">
                   <span className="meta-chip">ZIP only</span>
-                  <span>
-                    {selectedZip ? selectedZip.name : "No file selected"}
-                  </span>
                 </div>
 
                 <div className="actions-row">
