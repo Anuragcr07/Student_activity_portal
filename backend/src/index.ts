@@ -22,7 +22,7 @@ app.use(express.json());
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
-  limits: { fileSize: 30 * 1024 * 1024 } // 5MB Limit
+  limits: { fileSize: 25 * 1024 * 1024 } // 25MB Limit
 });
 
 const RESUME_MATCH_ENDPOINT = `${process.env.RESUME_SERVER_URL}/match/all-domains`;
