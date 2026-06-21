@@ -22,6 +22,7 @@ export function Navbar({ scrolled, onScrollTo, studentName, studentBatch }: Navb
     { id: "placements", label: "Placements" },
     { id: "seminars", label: "Events" },
     { id: "hackathons", label: "Hackathons" },
+    { id: "resume-analysis", label: "Resume Analysis", route: "/resume-analysis" },
   ];
 
   const handleLogout = () => {
@@ -116,7 +117,11 @@ export function Navbar({ scrolled, onScrollTo, studentName, studentBatch }: Navb
 
         <div className="nav-menu">
           {navLinks.map(link => (
-            <button key={link.id} className="nav-btn" onClick={() => onScrollTo(link.id)}>
+            <button
+              key={link.id}
+              className="nav-btn"
+              onClick={() => ("route" in link ? router.push(link.route) : onScrollTo(link.id))}
+            >
               {link.label}
             </button>
           ))}

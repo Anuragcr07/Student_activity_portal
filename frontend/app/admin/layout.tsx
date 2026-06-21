@@ -16,6 +16,7 @@ const NAV = [
   { href: "/admin/students", label: "All Students",      icon: "◆" },
   { href: "/admin/reports",  label: "Reports",           icon: "◎" },
   { href: "/admin/chatbot",  label: "Chatbot",           icon: "◌" },
+  { href: "/admin/resume-analysis", label: "Resume Analysis", icon: "▤" },
   { href: "/admin/content",  label: "Dashboard Content", icon: "▣" },
 ];
 
