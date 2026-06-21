@@ -22,7 +22,7 @@ app.use(express.json());
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 } // 5MB Limit
+  limits: { fileSize: 30 * 1024 * 1024 } // 5MB Limit
 });
 
 const RESUME_MATCH_ENDPOINT = `${process.env.RESUME_SERVER_URL}/match/all-domains`;
@@ -97,6 +97,35 @@ app.post('/api/resume-analysis', upload.single('resume'), async (req: any, res) 
     console.error('Resume analysis proxy error:', error);
     return res.status(500).json({
       error: error instanceof Error ? error.message : 'Failed to forward resume analysis request.',
+    });
+  }
+});
+
+app.post('/api/resume-analysis/upload-zip', upload.single('zip_file'), async (req: any, res) => {
+  try {
+    const file = req.file;
+
+    if (!file) {
+      return res.status(400).json({ error: 'Missing ZIP file.' });
+    }
+
+    const forwardedFormData = new FormData();
+    const zipBlob = new Blob([file.buffer], { type: file.mimetype || 'application/zip' });
+    forwardedFormData.append('zip_file', zipBlob, file.originalname);
+
+    const upstreamResponse = await fetch(`${process.env.RESUME_SERVER_URL}/jds/upload-zip`, {
+      method: 'POST',
+      body: forwardedFormData,
+    });
+
+    const responseText = await upstreamResponse.text();
+    const contentType = upstreamResponse.headers.get('content-type') || 'text/plain';
+
+    return res.status(upstreamResponse.status).set('content-type', contentType).send(responseText);
+  } catch (error) {
+    console.error('ZIP upload proxy error:', error);
+    return res.status(500).json({
+      error: error instanceof Error ? error.message : 'Failed to forward ZIP upload request.',
     });
   }
 });
