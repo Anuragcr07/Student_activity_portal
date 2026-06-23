@@ -17,7 +17,10 @@ import * as contentCtrl from './controllers/contentController';
 import { generateReport } from './controllers/reportController';
 
 const app = express();
-app.use(cors());
+app.use(cors({
+  origin: ["http://localhost:3000", "https://your-frontend.onrender.com"],
+  credentials: true
+}));
 app.use(express.json());
 
 const upload = multer({ 
