@@ -1,6 +1,14 @@
 "use client";
 import { useState } from "react";
 
+// Provide minimal typing for process.env in the browser/client to avoid
+// "Cannot find name 'process'" TypeScript errors in this file.
+declare const process: {
+  env: {
+    NEXT_PUBLIC_API_URL?: string;
+  };
+};
+
 interface ReportFilter {
   id: string;
   label: string;
@@ -239,7 +247,7 @@ const generate = async () => {
       `}</style>
 
       <div className="reports-layout">
-        {/* Left: preset picker */}
+        {}
         <div>
           <div style={{ fontSize: 13, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: 1, marginBottom: 12 }}>Choose Report Type</div>
           <div className="preset-list">
@@ -255,7 +263,7 @@ const generate = async () => {
           </div>
         </div>
 
-        {/* Right: config */}
+        {}
         <div className="config-panel">
           {!selectedPreset ? (
             <div className="config-empty">

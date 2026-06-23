@@ -11,12 +11,20 @@ export const requestAccess = async (req: Request, res: Response) => {
   try {
     const { name, email, rollNo, branch, year } = req.body;
     
-    // Check if email already exists in JoinRequests or Users
+    // Check if email or rollNo already exists in JoinRequests
     const existingRequest = await prisma.joinRequest.findUnique({ where: { email } });
+    const existingRollNo = await prisma.joinRequest.findUnique({ where: { rollNo } });
+    
+    // Check if email or rollNo exists in Users (completed profiles)
     const existingUser = await prisma.user.findUnique({ where: { email } });
+    const existingProfile = await prisma.profile.findUnique({ where: { rollNo } });
 
-    if (existingRequest || existingUser) {
-      return res.status(400).json({ message: "An account or request already exists for this email." });
+    if (existingRequest || existingRollNo) {
+      return res.status(400).json({ message: "A request already exists for this email or roll number." });
+    }
+    
+    if (existingUser || existingProfile) {
+      return res.status(400).json({ message: "An account already exists for this email or roll number." });
     }
 
     await prisma.joinRequest.create({
@@ -53,7 +61,12 @@ export const setupPassword = async (req: Request, res: Response) => {
       }
     });
 
-    await prisma.joinRequest.delete({ where: { email } });
+    // Preserve the join request record for admin audit/history.
+    // Approved requests are already marked by the admin before this step.
+    await prisma.joinRequest.updateMany({
+      where: { email },
+      data: { status: "approved" }
+    });
 
     // --- NEW: AUTOMATIC LOGIN ---
     // Generate a login token so the student doesn't have to type their password again

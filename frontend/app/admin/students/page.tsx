@@ -107,7 +107,7 @@ export default function StudentsPage() {
         .empty-file { font-size: 11px; color: #94a3b8; font-style: italic; }
       `}</style>
 
-      {/* Filters */}
+      {}
       <div className="filters">
         <input className="search-input" placeholder="🔍 Search name, email, roll number..." value={search} onChange={e => setSearch(e.target.value)} />
         <select className="filter-select" value={statusFilter} onChange={e => setStatusFilter(e.target.value)}>
@@ -160,7 +160,7 @@ export default function StudentsPage() {
         </table>
       </div>
 
-      {/* Detail Panel */}
+      {}
       {selected && (
         <div className="modal-overlay" onClick={e => e.target === e.currentTarget && setSelected(null)}>
           <div className="detail-panel">
@@ -180,7 +180,7 @@ export default function StudentsPage() {
             </div>
 
             <div className="dp-body">
-              {/* Personal Tab */}
+              {}
               {activeTab === "personal" && (
                 <>
                   <div style={{display:'grid', gridTemplateColumns:'1fr 1fr', gap:'16px'}}>
@@ -200,7 +200,7 @@ export default function StudentsPage() {
                 </>
               )}
 
-              {/* Professional Tab */}
+              {}
               {activeTab === "professional" && (
                 <>
                   <InfoBox label="Current CGPA" val={selected.profile?.cgpa?.toString() || "—"} />
@@ -218,7 +218,7 @@ export default function StudentsPage() {
                 </>
               )}
 
-              {/* Achievements Tab */}
+              {}
               {activeTab === "achievements" && (
                 selected.profile?.achievements?.length ? (
                   selected.profile.achievements.map((a, i) => (
@@ -231,7 +231,7 @@ export default function StudentsPage() {
                 ) : <div style={{textAlign:'center', color:'#94a3b8', padding:'40px'}}>No records found</div>
               )}
 
-              {/* Certifications Tab - PDF VIEW LOGIC HERE */}
+              {}
               {activeTab === "certifications" && (
                 selected.profile?.certifications?.length ? (
                   selected.profile.certifications.map((c, i) => (
@@ -261,7 +261,7 @@ export default function StudentsPage() {
                 ) : <div style={{textAlign:'center', color:'#94a3b8', padding:'40px'}}>No certifications recorded</div>
               )}
 
-              {/* Events Tab */}
+              {}
               {activeTab === "events" && (
                 <div style={{display:'flex', flexDirection:'column', gap:'24px'}}>
                    {selected.profile?.techEvents?.length ? (

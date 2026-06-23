@@ -6,7 +6,8 @@ import { sendEmail } from '../lib/mailer';
 // 1. Get all requests (Filtered by status)
 export const getRequests = async (req: Request, res: Response) => {
   try {
-    const { status } = req.query;
+    const rawStatus = req.query.status;
+    const status = Array.isArray(rawStatus) ? rawStatus[0] : rawStatus;
     const whereClause = status && status !== 'all' ? { status: status as string } : {};
 
     const requests = await prisma.joinRequest.findMany({

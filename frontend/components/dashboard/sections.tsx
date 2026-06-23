@@ -85,7 +85,13 @@ export function HackathonsSection({ data }: any) {
                     <span key={t} style={{ background: '#fefce8', color: '#854d0e', padding: '4px 10px', borderRadius: '6px', fontSize: '11px', fontWeight: 700 }}>#{t}</span>
                   ))}
                </div>
-               <button style={{ width: '100%', marginTop: '24px', padding: '12px', borderRadius: '12px', border: 'none', background: '#fbbf24', color: '#92400e', fontWeight: 800, cursor: 'pointer' }}>Register Now</button>
+               {h.formLink ? (
+            <a href={h.formLink} target="_blank" rel="noreferrer" style={{ display: 'inline-block', width: '100%', marginTop: '24px', padding: '12px', borderRadius: '12px', background: '#fbbf24', color: '#92400e', fontWeight: 800, textDecoration: 'none', textAlign: 'center' }}>
+              Register Now
+            </a>
+          ) : (
+            <button disabled style={{ width: '100%', marginTop: '24px', padding: '12px', borderRadius: '12px', border: 'none', background: '#e2e8f0', color: '#64748b', fontWeight: 800 }}>No Registration Link</button>
+          )}
             </div>
           ))}
         </div>

@@ -8,16 +8,33 @@ import { PlacementsSection, SeminarsSection, HackathonsSection, Footer } from ".
 
 export default function DashboardPage() {
   const [content, setContent] = useState<any[]>([]);
+  const [studentData, setStudentData] = useState<{ name?: string; class?: string; cgpa?: string } | null>(null);
+  const [active, setActive] = useState<string>("hero");
   const [loading, setLoading] = useState(true);
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 20);
     window.addEventListener("scroll", handleScroll);
-    
+
     api.content.getAll()
-      .then(res => setContent(Array.isArray(res.data) ? res.data : []))
+      .then((res: any) => setContent(Array.isArray(res) ? res : []))
       .finally(() => setLoading(false));
+
+    api.students.getProfile()
+      .then((res: any) => {
+        const profile = res?.profile || res;
+        if (profile) {
+          setStudentData({
+            name: profile.name || "",
+            class: profile.class || "",
+            cgpa: profile.cgpa?.toString?.() || "",
+          });
+        }
+      })
+      .catch((err) => {
+        console.error("Unable to load student profile:", err);
+      });
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -53,16 +70,19 @@ export default function DashboardPage() {
       `}</style>
       
       <Navbar 
-        studentName="Anurag Singh" 
-        studentBatch="2022-26" 
-        scrolled={scrolled} 
-        active="home" 
-        onScrollTo={scrollToSection} 
-      />
+  studentName={studentData?.name} 
+  studentBatch={studentData?.class} 
+  scrolled={scrolled} 
+  active={active}
+  onScrollTo={scrollToSection} 
+/>
 
       <div className="content-container">
-        <HeroSection studentName="Anurag" batch="2022-26" />
-        
+<HeroSection 
+  studentName={studentData?.name} 
+  batch={studentData?.class} 
+  cgpa={studentData?.cgpa} 
+/>        
         <div id="faculty" className="section-spacer">
           <FacultyGrid data={faculty} loading={loading} />
         </div>

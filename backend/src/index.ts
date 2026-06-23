@@ -33,6 +33,7 @@ app.post('/api/auth/login', authCtrl.login);
 
 app.post('/api/students/onboarding', authenticate as any, submitOnboarding as any);
 app.get('/api/students', authenticate as any, isAdmin as any, studentCtrl.getStudents);
+app.get('/api/students/me', authenticate as any, studentCtrl.getMyProfile as any);
 
 app.get('/api/requests', isAdmin as any, adminCtrl.getRequests);
 app.post('/api/requests/:id/approve', isAdmin as any, adminCtrl.approveRequest);

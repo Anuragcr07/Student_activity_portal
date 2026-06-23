@@ -1,6 +1,15 @@
 "use client";
 import { useEffect, useState, useCallback } from "react";
 
+const getAuthToken = () => {
+  if (typeof window === "undefined") return null;
+  return localStorage.getItem("token") || localStorage.getItem("auth_token");
+};
+
+const getApiUrl = () => {
+  return process.env.NEXT_PUBLIC_API_URL || "";
+};
+
 interface JoinRequest {
   id: string;
   name: string;
@@ -16,7 +25,7 @@ interface JoinRequest {
 export default function RequestsPage() {
   const [requests, setRequests] = useState<JoinRequest[]>([]);
   const [loading, setLoading] = useState(true);
-  const [filter, setFilter] = useState<"pending" | "approved" | "rejected" | "all">("pending");
+  const [filter, setFilter] = useState<"pending" | "approved" | "rejected" | "all">("all");
   const [processing, setProcessing] = useState<string | null>(null);
   const [rejectModal, setRejectModal] = useState<{ id: string; name: string } | null>(null);
   const [rejectReason, setRejectReason] = useState("");
@@ -25,10 +34,19 @@ export default function RequestsPage() {
   const fetchRequests = useCallback(() => {
     setLoading(true);
     const qs = filter !== "all" ? `?status=${filter}` : "";
+    const token = getAuthToken();
+    const baseUrl = getApiUrl();
+
+    if (!token || !baseUrl) {
+      setLoading(false);
+      setRequests([]);
+      showToast("Missing auth token or API URL.");
+      return;
+    }
     
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests${qs}`, {
+    fetch(`${baseUrl}/requests${qs}`, {
       headers: { 
-        Authorization: `Bearer ${localStorage.getItem("token")}` 
+        Authorization: `Bearer ${token}`
       },
     })
       .then(async (res) => {
@@ -60,10 +78,11 @@ export default function RequestsPage() {
 
  
   const approve = (id: string) => {
+    const baseUrl = getApiUrl();
     setRequests(prev => prev.map(r => r.id === id ? { ...r, status: "approved" } : r));
     showToast("✓ Approving student... (Email sending in background)");
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests/${id}/approve`, {
+    fetch(`${baseUrl}/requests/${id}/approve`, {
       method: "POST",
       headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
     }).then(res => {
@@ -78,12 +97,13 @@ export default function RequestsPage() {
   const reject = () => {
     if (!rejectModal) return;
     const targetId = rejectModal.id;
+    const baseUrl = getApiUrl();
 
     setRequests(prev => prev.map(r => r.id === targetId ? { ...r, status: "rejected", rejectionReason: rejectReason } : r));
     setRejectModal(null);
     showToast("Request rejected");
 
-    fetch(`${process.env.NEXT_PUBLIC_API_URL}/requests/${targetId}/reject`, {
+    fetch(`${baseUrl}/requests/${targetId}/reject`, {
       method: "POST",
       headers: { 
         "Content-Type": "application/json", 

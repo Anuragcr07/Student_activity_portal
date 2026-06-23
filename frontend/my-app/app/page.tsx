@@ -44,7 +44,7 @@ const HACKATHONS = [
   { title: "AI Innovation Challenge", date: "Sep 20, 2024", prize: "₹25,000", n: 85, status: "Completed", sc: "#2563eb", winners: ["Kavya T.", "Rohan S.", "Aisha M."] },
 ];
 
-// Hook: count-up on scroll
+
 function useCountUp(target: number) {
   const [v, setV] = useState(0);
   const ref = useRef<HTMLSpanElement>(null);
@@ -68,7 +68,7 @@ function useCountUp(target: number) {
   return { v, ref };
 }
 
-// Hook: fade-up on scroll
+
 function useFadeUp(delay = 0) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -475,7 +475,7 @@ export default function StudentDashboard() {
       `}</style>
 
       <div className="page-bg">
-        {/* NAVBAR */}
+        {}
         <nav className={`navbar${scrolled ? " scrolled" : ""}`}>
           <div className="nav-inner">
             <div className="nav-brand" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
@@ -505,7 +505,7 @@ export default function StudentDashboard() {
         </nav>
 
         <div className="wrap">
-          {/* HERO */}
+          {}
           <div className="hero">
             <div className="hero-blob1" />
             <div className="hero-blob2" />
@@ -526,14 +526,14 @@ export default function StudentDashboard() {
             </div>
           </div>
 
-          {/* STATS */}
+          {}
           <div className="stats-wrap">
             <div className="stats-grid">
               {STATS.map((s, i) => <StatCard key={s.label} s={s} delay={i * 100} />)}
             </div>
           </div>
 
-          {/* ABOUT */}
+          {}
           <section className="section" id="about">
             <div className="section-inner">
               <FadeUp>

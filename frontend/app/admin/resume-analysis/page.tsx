@@ -2,9 +2,11 @@
 
 import { useState } from "react";
 
-const ZIP_UPLOAD_ENDPOINT = `${process.env.NEXT_PUBLIC_API_URL}/resume-analysis/upload-zip`;
+// Workaround for TypeScript error: Cannot find name 'process'
+declare const process: any;
 
 export default function AdminResumeAnalysisPage() {
+  const ZIP_UPLOAD_ENDPOINT = `${process.env.NEXT_PUBLIC_API_URL}/resume-analysis/upload-zip`;
   const [selectedZip, setSelectedZip] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [statusMessage, setStatusMessage] = useState(

@@ -1,6 +1,11 @@
 "use client";
 import { useState } from "react";
 
+declare const process: {
+  env: {
+    NEXT_PUBLIC_CHATBOT_URL?: string;
+  };
+};
 
 export default function SimpleChatbot() {
   const [messages, setMessages] = useState([
@@ -14,7 +19,7 @@ export default function SimpleChatbot() {
 
     const userMessage = { role: "user", text: input };
 
-    // show user message immediately
+    
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setLoading(true);
@@ -62,7 +67,7 @@ export default function SimpleChatbot() {
         height: "70vh",
       }}
     >
-      {/* Messages */}
+      {}
       <div
         style={{
           flex: 1,
@@ -96,7 +101,7 @@ export default function SimpleChatbot() {
         )}
       </div>
 
-      {/* Input */}
+      {}
       <div
         style={{
           display: "flex",

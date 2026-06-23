@@ -3,7 +3,12 @@
 import { useEffect, useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+declare const process: {
+  env: {
+    NEXT_PUBLIC_API_URL?: string;
+  };
+};
+
 interface OverviewStats {
   totalStudents: number;
   onboardingDone: number;
@@ -22,7 +27,7 @@ interface OverviewStats {
   monthlyRegistrations: { month: string; count: number }[];
 }
 
-// ── Mock data (shown until backend is connected) ───────────────────────────────
+
 const MOCK: OverviewStats = {
   totalStudents: 0,
   onboardingDone: 0,
@@ -63,7 +68,7 @@ const MOCK: OverviewStats = {
   ],
 };
 
-// ── Animated counter ──────────────────────────────────────────────────────────
+
 function useCounter(target: number, duration = 1000) {
   const [val, setVal] = useState(0);
 
@@ -78,11 +83,11 @@ function useCounter(target: number, duration = 1000) {
       }
     };
     window.requestAnimationFrame(step);
-  }, [target, duration]); // This ensures it reruns when 'target' changes from 0 to actual data
+  }, [target, duration]); 
 
   return val;
 }
-// ── KPI Card ──────────────────────────────────────────────────────────────────
+
 function KpiCard({ label, value, sub, accent, icon, onClick }: {
   label: string; value: number; sub: string; accent: string; icon: string; onClick?: () => void;
 }) {
@@ -104,7 +109,7 @@ function KpiCard({ label, value, sub, accent, icon, onClick }: {
         (e.currentTarget as HTMLDivElement).style.boxShadow = "none";
       }}
     >
-      {/* Colored top bar */}
+      {}
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 3, background: accent, borderRadius: "14px 14px 0 0" }} />
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 14 }}>
         <div style={{ fontSize: 11, fontWeight: 700, color: "#94a3b8", textTransform: "uppercase" as const, letterSpacing: "0.9px" }}>
@@ -172,7 +177,7 @@ function DonutChart({ done, total, accent }: { done: number; total: number; acce
   );
 }
 
-// ── Main page ─────────────────────────────────────────────────────────────────
+
 export default function AdminOverviewPage() {
   const router = useRouter();
   const [stats, setStats] = useState<OverviewStats>(MOCK);
@@ -181,7 +186,7 @@ export default function AdminOverviewPage() {
   const [timeRange, setTimeRange] = useState<"7d" | "30d" | "all">("30d");
 
 useEffect(() => {
-  // Use "token" as that's what your login page saves
+  
   const token = localStorage.getItem("token"); 
   if (!token) return;
 
@@ -199,7 +204,7 @@ useEffect(() => {
     })
     .catch((err) => {
       console.error("Dashboard fetch failed:", err);
-      // Fallback to mock so UI doesn't look empty during dev
+      
       setUsingMock(true); 
     })
     .finally(() => setLoading(false));
@@ -282,7 +287,7 @@ useEffect(() => {
         .mini-stat-val { font-size:22px; font-weight:700; font-family:monospace; letter-spacing:-0.8px; }
       `}</style>
 
-      {/* ── Pending banner ─────────────────────────────────────────────── */}
+      {}
       {stats.pendingRequests > 0 && (
         <div className="notice fade">
           <span style={{ fontSize: 18 }}>🕐</span>
@@ -296,7 +301,7 @@ useEffect(() => {
         </div>
       )}
 
-      {/* ── Page title + time range ─────────────────────────────────────── */}
+      {}
       <div className="fade" style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", marginBottom: 22 }}>
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -318,7 +323,7 @@ useEffect(() => {
         </div>
       </div>
 
-      {/* ── KPI Grid ───────────────────────────────────────────────────── */}
+      {}
       <div className="fade-1" style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 13, marginBottom: 16 }}>
         <KpiCard label="Total students"      value={stats.totalStudents}     sub="Registered accounts"     accent={accentBlue}   icon="👥" onClick={() => router.push("/admin/students")} />
         <KpiCard label="Profiles complete"   value={stats.onboardingDone}    sub={`${pct}% completion rate`} accent={accentGreen}  icon="✅" />
@@ -328,10 +333,10 @@ useEffect(() => {
         <KpiCard label="Hackathon winners"   value={stats.hackathonWinners}  sub="First / second place"    accent={accentCoral}  icon="🏆" />
       </div>
 
-      {/* ── Row 2: Completion + Registrations ──────────────────────────── */}
+      {}
       <div className="fade-2" style={{ display: "grid", gridTemplateColumns: "1fr 1.8fr", gap: 13, marginBottom: 13 }}>
 
-        {/* Donut + by class */}
+        {}
         <div className="panel">
           <div className="panel-title">Profile completion</div>
           <DonutChart done={stats.onboardingDone} total={stats.totalStudents} accent={accentBlue} />
@@ -350,7 +355,7 @@ useEffect(() => {
           </div>
         </div>
 
-        {/* Bar chart + mini stats */}
+        {}
         <div className="panel">
           <div className="panel-title">
             Registrations over time
@@ -368,7 +373,7 @@ useEffect(() => {
             <div style={{ height: 72, display: "grid", placeItems: "center", color: "#94a3b8", fontSize: 13 }}>No data yet</div>
           )}
 
-          {/* Mini stats row */}
+          {}
           <div style={{ marginTop: 18, paddingTop: 16, borderTop: "0.5px solid #f1f5f9", display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 0 }}>
             <div className="mini-stat" style={{ borderRight: "0.5px solid #f1f5f9", paddingRight: 16 }}>
               <div className="mini-stat-label">Avg CGPA</div>
@@ -386,10 +391,10 @@ useEffect(() => {
         </div>
       </div>
 
-      {/* ── Row 3: Top skills + Recent students ─────────────────────────── */}
+      {}
       <div className="fade-3" style={{ display: "grid", gridTemplateColumns: "1fr 1.4fr", gap: 13 }}>
 
-        {/* Top skills */}
+        {}
         <div className="panel">
           <div className="panel-title">
             Top skills
@@ -413,7 +418,7 @@ useEffect(() => {
           )}
         </div>
 
-        {/* Recent students */}
+        {}
         <div className="panel">
           <div className="panel-title">
             Recently registered

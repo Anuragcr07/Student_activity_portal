@@ -19,7 +19,17 @@ export const createContent = async (req: Request, res: Response) => {
   try {
     const data = req.body;
     const item = await prisma.dashboardContent.create({
-      data: { ...data, date: data.date ? new Date(data.date) : null }
+      data: {
+        type: data.type,
+        title: data.title,
+        subtitle: data.subtitle,
+        body: data.body,
+        imageUrl: data.imageUrl,
+        date: data.date ? new Date(data.date) : null,
+        formLink: data.formLink ?? null,
+        tags: data.tags || [],
+        visible: data.visible ?? true,
+      }
     });
     res.status(201).json(item);
   } catch (error) {
@@ -35,7 +45,17 @@ export const updateContent = async (req: Request, res: Response) => {
     const data = req.body;
     const item = await prisma.dashboardContent.update({
       where: { id },
-      data: { ...data, date: data.date ? new Date(data.date) : null }
+      data: {
+        type: data.type,
+        title: data.title,
+        subtitle: data.subtitle,
+        body: data.body,
+        imageUrl: data.imageUrl,
+        date: data.date ? new Date(data.date) : null,
+        formLink: data.formLink ?? null,
+        tags: data.tags || [],
+        visible: data.visible ?? true,
+      }
     });
     res.json(item);
   } catch (error) {

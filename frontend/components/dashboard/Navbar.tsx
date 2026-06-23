@@ -12,7 +12,7 @@ interface NavbarProps {
 export function Navbar({ scrolled, onScrollTo, studentName, studentBatch }: NavbarProps) {
   const router = useRouter();
   
-  // Safe initials generation
+  
   const initials = studentName
     ? studentName.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2)
     : "ST";
@@ -26,16 +26,16 @@ export function Navbar({ scrolled, onScrollTo, studentName, studentBatch }: Navb
   ];
 
   const handleLogout = () => {
-    // 1. Clear all cookies used for authentication and middleware
+    
     document.cookie = "auth_token=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC; SameSite=Lax";
     document.cookie = "user_role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC; SameSite=Lax";
     document.cookie = "onboarding_complete=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC; SameSite=Lax";
     
-    // 2. Clear LocalStorage
+    
     localStorage.removeItem("token");
     localStorage.removeItem("onboarding_draft");
 
-    // 3. Redirect to login
+    
     router.replace("/login");
   };
 
@@ -49,8 +49,8 @@ export function Navbar({ scrolled, onScrollTo, studentName, studentBatch }: Navb
         }
         .nav-scrolled {
           background: rgba(255, 255, 255, 0.85);
-          backdrop-filter: blur(16px);
-          padding: 8px 0;
+          backdrop-filter: blur(12px);
+          padding: 10px 0;
           box-shadow: 0 4px 20px rgba(0,0,0,0.04);
           border-bottom: 1px solid rgba(226, 232, 240, 0.8);
         }
@@ -80,14 +80,10 @@ export function Navbar({ scrolled, onScrollTo, studentName, studentBatch }: Navb
         .btn-action {
           padding: 7px 14px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; transition: 0.2s;
         }
-        .btn-edit { 
-          background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe;
-        }
+        .btn-edit { background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; }
         .btn-edit:hover { background: #2563eb; color: #fff; }
         
-        .btn-logout {
-          background: #fff; color: #dc2626; border: 1px solid #fecaca;
-        }
+        .btn-logout { background: #fff; color: #dc2626; border: 1px solid #fecaca; }
         .btn-logout:hover { background: #dc2626; color: #fff; }
 
         .user-profile { display: flex; align-items: center; gap: 10px; }
@@ -120,7 +116,7 @@ export function Navbar({ scrolled, onScrollTo, studentName, studentBatch }: Navb
             <button
               key={link.id}
               className="nav-btn"
-              onClick={() => ("route" in link ? router.push(link.route) : onScrollTo(link.id))}
+              onClick={() => ("route" in link ? router.push(link.route!) : onScrollTo(link.id))}
             >
               {link.label}
             </button>
@@ -139,8 +135,8 @@ export function Navbar({ scrolled, onScrollTo, studentName, studentBatch }: Navb
 
           <div className="user-profile">
             <div className="user-info">
-              <span className="user-name">{studentName}</span>
-              <span className="user-meta">{studentBatch}</span>
+              <span className="user-name">{studentName || "Student"}</span>
+              <span className="user-meta">{studentBatch || "Batch"}</span>
             </div>
             <div className="avatar">{initials}</div>
           </div>

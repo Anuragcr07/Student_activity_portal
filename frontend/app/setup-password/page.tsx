@@ -30,16 +30,16 @@ export default function SetupPasswordPage() {
         email
       });
       
-      // 2. Set Auth Cookies for Middleware
+      
       document.cookie = `auth_token=${data.token}; path=/; max-age=86400; SameSite=Lax`;
       document.cookie = `user_role=${data.user.role}; path=/; max-age=86400; SameSite=Lax`;
       
-      // 3. Set Local Storage for Axios
+      
       localStorage.setItem("token", data.token);
 
       setSuccess(true);
       
-      // 4. Move directly to onboarding
+      
       setTimeout(() => {
         router.push("/onboarding");
       }, 1500);

@@ -6,10 +6,10 @@ import { api } from "@/lib/api";
 export default function LoginPage() {
   const router = useRouter();
   
-  // Toggle between "Register/Request" and "Login"
+  
   const [isLoginMode, setIsLoginMode] = useState(false);
   
-  // Form States
+  
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -26,7 +26,7 @@ export default function LoginPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // 1. Logic for NEW STUDENTS to request access
+  
   const handleRequestAccess = async () => {
     const { name, email, year, rollNo } = formData;
     if (!name || !email || !year || !rollNo) {
@@ -45,7 +45,7 @@ export default function LoginPage() {
     }
   };
 
-  // 2. Logic for APPROVED USERS (Students & Admins) to Login
+  
   const handleLogin = async () => {
     if (!formData.email || !formData.password) {
       setError("Email and Password are required");
@@ -65,21 +65,18 @@ export default function LoginPage() {
 
       if (!token) throw new Error("Invalid server response");
 
-      /**
-       * ── SET COOKIES FOR ROOT PAGE & MIDDLEWARE ───────────────────────
-       * Max-age is 24 hours (86400 seconds)
-       */
+      
       document.cookie = `auth_token=${token}; path=/; max-age=86400; SameSite=Lax`;
       document.cookie = `user_role=${user.role}; path=/; max-age=86400; SameSite=Lax`;
       
-      // Important for your RootPage logic
+      
       const complete = user.isProfileComplete ? "true" : "false";
       document.cookie = `onboarding_complete=${complete}; path=/; max-age=86400; SameSite=Lax`;
       
-      // Save token for Axios interceptor
+      
       localStorage.setItem("token", token);
 
-      // 3. Redirect Logic
+      
       if (user.role === 'ADMIN') {
         router.push("/admin");
       } else if (!user.isProfileComplete) {

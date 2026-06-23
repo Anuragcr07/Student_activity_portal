@@ -6,7 +6,7 @@ const apiClient = axios.create({
   baseURL: BASE_URL,
 });
 
-// Automatically attach token from localStorage for all requests
+
 apiClient.interceptors.request.use((config) => {
   if (typeof window !== "undefined") {
     const token = localStorage.getItem("token");
@@ -29,7 +29,7 @@ export const api = {
     },
     login: async (data: any) => {
       const response = await apiClient.post("/auth/login", data);
-      return response.data; // Returns { token, user }
+      return response.data; 
     },
     forgotPassword: async (email: string) => {
       const response = await apiClient.post("/auth/forgot-password", { email });
@@ -52,11 +52,22 @@ export const api = {
     }
   },
   content: {
-    getAll: () => apiClient.get("/content/all"),
+ getAll: async () => {
+      const response = await apiClient.get("/content/all");
+      return response.data; 
+   }
+   },
+    upload: {
+    
+    certificate: async (formData: FormData) => {
+      const response = await apiClient.post("/upload/certificate", formData, {
+        headers: { "Content-Type": "multipart/form-data" }
+      });
+      return response.data; 
+    }
   },
-  
 
-  // Generic helpers
+  
   post: (url: string, data: any) => apiClient.post(url, data),
   get: (url: string) => apiClient.get(url),
   patch: (url: string, data: any) => apiClient.patch(url, data),

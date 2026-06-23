@@ -1,4 +1,4 @@
-// ─── VisionSection ────────────────────────────────────────────────────────────
+
 "use client";
 import { FadeUp } from "../shared/FadeUp";
 

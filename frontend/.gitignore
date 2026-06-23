@@ -5,3 +5,5 @@ node_modules/
 
 .env.local
 .env.example
+old_onboarding_head.tsx
+remove_frontend_comments.tsx

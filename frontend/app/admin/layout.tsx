@@ -10,6 +10,8 @@ function clearSession() {
   document.cookie = "onboarding_complete=; path=/; max-age=0";
 }
 
+  declare const process: any;
+
 const NAV = [
   { href: "/admin",          label: "Overview",          icon: "◈" },
   { href: "/admin/requests", label: "Join Requests",     icon: "◉", badge: true },
@@ -27,7 +29,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [collapsed, setCollapsed] = useState(false);
   const [adminName, setAdminName] = useState("Admin");
 
-  // Load pending count + admin name
+  
   useEffect(() => {
     const token = localStorage.getItem("auth_token");
     if (!token || !process.env.NEXT_PUBLIC_API_URL) return;
@@ -174,9 +176,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       `}</style>
 
       <div className="admin-shell">
-        {/* ── Sidebar ────────────────────────────────────────────────── */}
+        {}
         <aside className="sidebar" style={{ width: sideW }}>
-          {/* Logo */}
+          {}
           <div className="sidebar-logo">
             <div className="logo-mark">SH</div>
             {!collapsed && (
@@ -187,7 +189,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             )}
           </div>
 
-          {/* Nav */}
+          {}
           <nav className="nav-wrap">
             {!collapsed && <div className="nav-section-label">Navigation</div>}
             {NAV.map(n => {
@@ -204,7 +206,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   {!collapsed && n.badge && pending > 0 && (
                     <span className="nav-badge">{pending}</span>
                   )}
-                  {/* Collapsed badge dot */}
+                  {}
                   {collapsed && n.badge && pending > 0 && (
                     <span style={{ position: "absolute", top: 6, right: 6, width: 7, height: 7, background: "#ef4444", borderRadius: "50%", border: "1.5px solid #0c1a2e" }} />
                   )}
@@ -213,7 +215,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             })}
           </nav>
 
-          {/* Bottom: user + logout + collapse */}
+          {}
           <div className="sidebar-bottom">
             {!collapsed && (
               <div className="sidebar-user">
@@ -234,13 +236,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
         </aside>
 
-        {/* ── Main area ──────────────────────────────────────────────── */}
+        {}
         <div className="admin-main">
-          {/* Topbar */}
+          {}
           <header className="topbar">
             <div className="topbar-left">
               <div className="topbar-title">{currentPage}</div>
-              {/* Breadcrumb for nested pages */}
+              {}
               {pathname !== "/admin" && (
                 <span className="breadcrumb">/ <span>{currentPage}</span></span>
               )}
@@ -254,7 +256,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           </header>
 
-          {/* Page content */}
+          {}
           <main className="page-content">
             {children}
           </main>

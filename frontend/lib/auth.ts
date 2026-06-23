@@ -1,12 +1,12 @@
-// lib/auth.ts
-// Call these helpers right after magic token verification or admin login.
+
+
 
 export function saveSession(token: string, onboardingDone: boolean, role: "student" | "admin") {
-  // localStorage for API calls
+  
   localStorage.setItem("auth_token", token);
   localStorage.setItem("user_role", role);
 
-  // Cookies for Next.js middleware (can read server-side)
+  
   document.cookie = `auth_token=${token}; path=/; max-age=${7 * 24 * 3600}; SameSite=Lax`;
   document.cookie = `onboarding_complete=${onboardingDone}; path=/; max-age=${7 * 24 * 3600}; SameSite=Lax`;
 }

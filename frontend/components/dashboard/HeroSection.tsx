@@ -1,6 +1,15 @@
 "use client";
 
-export function HeroSection({ studentName, batch }: any) {
+interface HeroSectionProps {
+  studentName: string;
+  batch: string;
+  cgpa: number | string;
+}
+
+export function HeroSection({ studentName, batch, cgpa }: HeroSectionProps) {
+  
+  const firstName = studentName ? studentName.split(" ")[0] : "User";
+
   return (
     <div className="hero-card">
       <style>{`
@@ -8,7 +17,10 @@ export function HeroSection({ studentName, batch }: any) {
           margin-top: 100px; padding: 60px; border-radius: 32px;
           background: #0f172a; position: relative; overflow: hidden;
           color: white; display: flex; justify-content: space-between; align-items: center;
+          animation: fadeIn 0.8s ease-out;
         }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        
         .hero-bg-glow {
           position: absolute; width: 400px; height: 400px;
           background: radial-gradient(circle, rgba(37, 99, 235, 0.4) 0%, transparent 70%);
@@ -43,12 +55,12 @@ export function HeroSection({ studentName, batch }: any) {
           <span style={{ width: 8, height: 8, background: '#22c55e', borderRadius: '50%' }}></span>
           System Status: Operational
         </div>
-        <h1 className="hero-h1">Welcome back,<br /><span>{studentName}.</span></h1>
+        <h1 className="hero-h1">Welcome back,<br /><span>{firstName}.</span></h1>
         <p className="hero-p">Access your academic resources, connect with faculty, and track your career milestones all in one place.</p>
         
         <div className="hero-stats">
           <div className="stat-item">
-            <span className="stat-val">3rd Year</span>
+            <span className="stat-val">{batch || "N/A"}</span>
             <span className="stat-lbl">Academic Level</span>
           </div>
           <div className="stat-item">
@@ -56,14 +68,13 @@ export function HeroSection({ studentName, batch }: any) {
             <span className="stat-lbl">Department</span>
           </div>
           <div className="stat-item">
-            <span className="stat-val">8.5</span>
+            <span className="stat-val">{cgpa || "0.0"}</span>
             <span className="stat-lbl">Current CGPA</span>
           </div>
         </div>
       </div>
       
       <div className="hero-right">
-        {/* Abstract Decorative Element */}
         <div style={{ 
           width: 200, height: 200, borderRadius: '40px', border: '1px solid rgba(255,255,255,0.1)',
           transform: 'rotate(15deg)', display: 'grid', placeItems: 'center', background: 'rgba(255,255,255,0.03)'

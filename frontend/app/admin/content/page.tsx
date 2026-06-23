@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 
-// ── Types ─────────────────────────────────────────────────────────────────────
+
 type ContentType = "SEMINAR" | "WEBINAR" | "HACKATHON" | "PLACEMENT" | "FACULTY" | "ANNOUNCEMENT";
 type VisFilter = "all" | "visible" | "hidden";
 
@@ -14,12 +14,13 @@ interface ContentItem {
   body?: string;
   imageUrl?: string;
   date?: string;
+  formLink?: string;
   tags: string[];
   visible: boolean;
   createdAt: string;
 }
 
-// ── Configuration ─────────────────────────────────────────────────────────────
+
 const TYPE_CFG: Record<ContentType, { label: string; icon: string; accent: string; bg: string; text: string }> = {
   SEMINAR:      { label: "Seminar",      icon: "🎤", accent: "#185FA5", bg: "#E6F1FB", text: "#0C447C" },
   WEBINAR:      { label: "Webinar",      icon: "💻", accent: "#534AB7", bg: "#EEEDFE", text: "#3C3489" },
@@ -30,7 +31,7 @@ const TYPE_CFG: Record<ContentType, { label: string; icon: string; accent: strin
 };
 const ALL_TYPES = Object.keys(TYPE_CFG) as ContentType[];
 
-// ── Toast Hook ────────────────────────────────────────────────────────────────
+
 function useToast() {
   const [state, setState] = useState<{ msg: string; kind: "ok" | "err" } | null>(null);
   const show = (msg: string, kind: "ok" | "err" = "ok") => {
@@ -40,7 +41,7 @@ function useToast() {
   return { toast: state, show };
 }
 
-// ── Components ────────────────────────────────────────────────────────────────
+
 
 function CardMenu({ onEdit, onToggle, visible, onDelete }: {
   onEdit: () => void; onToggle: () => void; visible: boolean; onDelete: () => void;
@@ -80,6 +81,7 @@ function ContentForm({ initial, onSave, onClose }: {
     subtitle: initial?.subtitle ?? "",
     body: initial?.body ?? "",
     date: initial?.date ? initial.date.slice(0, 10) : "",
+    formLink: initial?.formLink ?? "",
     visible: initial?.visible ?? true,
     tags: initial?.tags ?? [] as string[],
   });
@@ -103,6 +105,14 @@ function ContentForm({ initial, onSave, onClose }: {
         </div>
         <input style={{ width: '100%', padding: '12px', marginBottom: '15px', borderRadius: '10px', border: '1px solid #e2e8f0' }} placeholder="Title" value={formData.title} onChange={e => setFormData({...formData, title: e.target.value})} />
         <input style={{ width: '100%', padding: '12px', marginBottom: '15px', borderRadius: '10px', border: '1px solid #e2e8f0' }} placeholder="Subtitle (Speaker, Batch, etc)" value={formData.subtitle} onChange={e => setFormData({...formData, subtitle: e.target.value})} />
+        {formData.type === 'HACKATHON' && (
+          <input
+            style={{ width: '100%', padding: '12px', marginBottom: '15px', borderRadius: '10px', border: '1px solid #e2e8f0' }}
+            placeholder="Registration form URL"
+            value={formData.formLink}
+            onChange={e => setFormData({...formData, formLink: e.target.value})}
+          />
+        )}
         <textarea style={{ width: '100%', padding: '12px', marginBottom: '15px', borderRadius: '10px', border: '1px solid #e2e8f0', minHeight: '80px' }} placeholder="Body Content" value={formData.body} onChange={e => setFormData({...formData, body: e.target.value})} />
         <div style={{ display: 'flex', gap: '10px', marginBottom: '20px' }}>
           <input type="date" style={{ flex: 1, padding: '12px', borderRadius: '10px', border: '1px solid #e2e8f0' }} value={formData.date} onChange={e => setFormData({...formData, date: e.target.value})} />
@@ -117,7 +127,7 @@ function ContentForm({ initial, onSave, onClose }: {
   );
 }
 
-// ── Main Page ─────────────────────────────────────────────────────────────────
+
 export default function DashboardContentPage() {
   const [items, setItems] = useState<ContentItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -137,7 +147,7 @@ export default function DashboardContentPage() {
       });
       const data = await r.json();
       
-      // CRITICAL: Defensive check to prevent .filter error
+      
       if (Array.isArray(data)) {
         setItems(data);
       } else {
@@ -187,7 +197,7 @@ export default function DashboardContentPage() {
     if (r.ok) { showToast("Deleted"); fetchItems(); }
   };
 
-  // Safe filtering logic
+  
   const safeItems = Array.isArray(items) ? items : [];
   const filtered = safeItems.filter(it => {
     if (activeType !== "ALL" && it.type !== activeType) return false;
@@ -207,7 +217,6 @@ export default function DashboardContentPage() {
           <button onClick={() => { setEditing(null); setFormOpen(true); }} style={{ padding: '12px 24px', borderRadius: '12px', border: 'none', background: '#0c1a2e', color: '#fff', fontWeight: 700, cursor: 'pointer' }}>+ Add Item</button>
         </div>
 
-        {/* Filter Pills */}
         <div style={{ display: 'flex', gap: '8px', marginBottom: '25px', overflowX: 'auto', paddingBottom: '10px' }}>
           <button onClick={() => setActiveType("ALL")} style={{ padding: '8px 16px', borderRadius: '100px', border: '1px solid #e2e8f0', background: activeType === 'ALL' ? '#0c1a2e' : '#fff', color: activeType === 'ALL' ? '#fff' : '#64748b', cursor: 'pointer' }}>All</button>
           {ALL_TYPES.map(t => (
@@ -230,6 +239,11 @@ export default function DashboardContentPage() {
                 </div>
                 <h3 style={{ fontSize: '16px', fontWeight: 700, marginBottom: '5px' }}>{item.title}</h3>
                 <p style={{ fontSize: '13px', color: '#64748b' }}>{item.subtitle}</p>
+                {item.formLink && (
+                  <a href={item.formLink} target="_blank" rel="noreferrer" style={{ display: 'block', fontSize: '12px', color: '#2563eb', marginBottom: '8px' }}>
+                    Registration link →
+                  </a>
+                )}
                 <div style={{ marginTop: '15px', borderTop: '1px solid #f1f5f9', paddingTop: '10px', fontSize: '11px', color: '#94a3b8' }}>
                   {item.date && `📅 ${new Date(item.date).toLocaleDateString()}`}
                 </div>
