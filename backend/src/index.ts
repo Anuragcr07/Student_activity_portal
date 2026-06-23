@@ -18,7 +18,7 @@ import { generateReport } from './controllers/reportController';
 
 const app = express();
 app.use(cors({
-  origin: ["http://localhost:3000", "https://your-frontend.onrender.com"],
+  origin: ["http://localhost:3000", "https://student-activity-portal-10.onrender.com"],
   credentials: true
 }));
 app.use(express.json());
