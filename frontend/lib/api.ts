@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const BASE_URL = "http://localhost:5001/api";
+const BASE_URL = "https://student-activity-portal-7.onrender.com/api";
 
 const apiClient = axios.create({
   baseURL: BASE_URL,
