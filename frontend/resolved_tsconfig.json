@@ -1,0 +1,102 @@
+﻿{
+    "compilerOptions": {
+        "target": "es2020",
+        "lib": [
+            "dom",
+            "dom.iterable",
+            "es2020"
+        ],
+        "types": [
+            "node"
+        ],
+        "allowJs": true,
+        "skipLibCheck": true,
+        "strict": false,
+        "noEmit": true,
+        "incremental": true,
+        "module": "esnext",
+        "esModuleInterop": true,
+        "resolveJsonModule": true,
+        "isolatedModules": true,
+        "jsx": "preserve",
+        "moduleResolution": "bundler",
+        "baseUrl": "./",
+        "paths": {
+            "@/*": [
+                "./*"
+            ]
+        },
+        "plugins": [
+            {
+                "name": "next"
+            }
+        ],
+        "allowSyntheticDefaultImports": true,
+        "resolvePackageJsonExports": true,
+        "resolvePackageJsonImports": true,
+        "preserveConstEnums": true
+    },
+    "files": [
+        "./next-env.d.ts",
+        "./.next/types/cache-life.d.ts",
+        "./.next/types/routes.d.ts",
+        "./.next/types/validator.ts",
+        "./.next/types/app/layout.ts",
+        "./.next/types/app/page.ts",
+        "./.next/types/app/admin/page.ts",
+        "./.next/types/app/admin/chatbot/page.ts",
+        "./.next/types/app/admin/content/page.ts",
+        "./.next/types/app/admin/reports/page.ts",
+        "./.next/types/app/admin/requests/page.ts",
+        "./.next/types/app/admin/resume-analysis/page.ts",
+        "./.next/types/app/admin/students/page.ts",
+        "./.next/types/app/dashboard/page.ts",
+        "./.next/types/app/login/page.ts",
+        "./.next/types/app/onboarding/page.ts",
+        "./.next/types/app/resume-analysis/page.ts",
+        "./.next/types/app/setup-password/page.ts",
+        "./middleware.ts",
+        "./data/dashboard.ts",
+        "./hooks/use-animations.ts",
+        "./lib/api.ts",
+        "./lib/auth.ts",
+        "./my-app/next.config.ts",
+        "./types/env.d.ts",
+        "./app/layout.tsx",
+        "./app/page.tsx",
+        "./app/admin/layout.tsx",
+        "./app/admin/page.tsx",
+        "./app/admin/chatbot/page.tsx",
+        "./app/admin/content/page.tsx",
+        "./app/admin/reports/page.tsx",
+        "./app/admin/requests/page.tsx",
+        "./app/admin/resume-analysis/page.tsx",
+        "./app/admin/students/page.tsx",
+        "./app/dashboard/page.tsx",
+        "./app/login/page.tsx",
+        "./app/onboarding/page.tsx",
+        "./app/resume-analysis/page.tsx",
+        "./app/setup-password/page.tsx",
+        "./components/admin/AdminChatbot.tsx",
+        "./components/admin/ReportGenerator.tsx",
+        "./components/dashboard/AboutSection.tsx",
+        "./components/dashboard/FacultyGrid.tsx",
+        "./components/dashboard/HeroSection.tsx",
+        "./components/dashboard/Navbar.tsx",
+        "./components/dashboard/StatsGrid.tsx",
+        "./components/dashboard/VisionSection.tsx",
+        "./components/dashboard/sections.tsx",
+        "./components/shared/FadeUp.tsx",
+        "./my-app/app/layout.tsx",
+        "./my-app/app/page.tsx"
+    ],
+    "include": [
+        "next-env.d.ts",
+        ".next/types/**/*.ts",
+        "**/*.ts",
+        "**/*.tsx"
+    ],
+    "exclude": [
+        "node_modules"
+    ]
+}

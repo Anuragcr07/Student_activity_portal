@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Outfit } from "next/font/google";
+// TypeScript may complain about CSS module side-effect imports in some setups.
+// @ts-ignore: Allow importing global CSS
 import "./globals.css";
 
 const inter = Inter({

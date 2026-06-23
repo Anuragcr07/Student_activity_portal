@@ -1,13 +1,7 @@
 "use client";
 import { useState } from "react";
 
-declare const process: {
-  env: {
-    NEXT_PUBLIC_CHATBOT_URL?: string;
-  };
-};
-
-export default function SimpleChatbot() {
+export default function ChatbotPage() {
   const [messages, setMessages] = useState([
     { role: "assistant", text: "Hi! How can I help you?" },
   ]);
@@ -18,14 +12,15 @@ export default function SimpleChatbot() {
     if (!input.trim()) return;
 
     const userMessage = { role: "user", text: input };
-
-    
     setMessages((prev) => [...prev, userMessage]);
     setInput("");
     setLoading(true);
 
     try {
-      const res = await fetch(`${process.env.NEXT_PUBLIC_CHATBOT_URL}/ask`, {
+      // Added fallback URL to prevent build errors if env is missing
+      const chatbotBaseUrl = process.env.NEXT_PUBLIC_CHATBOT_URL || "http://localhost:8000";
+      
+      const res = await fetch(`${chatbotBaseUrl}/ask`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -37,18 +32,19 @@ export default function SimpleChatbot() {
         }),
       });
 
-      const data = await res.json();
+      if (!res.ok) throw new Error("Server responded with an error");
 
+      const data = await res.json();
       const botReply = {
         role: "assistant",
-        text: data.answer || "No response",
+        text: data.answer || "No response received.",
       };
 
       setMessages((prev) => [...prev, botReply]);
     } catch (err) {
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", text: "Error connecting to server." },
+        { role: "assistant", text: "Error connecting to chatbot server." },
       ]);
     } finally {
       setLoading(false);
@@ -56,83 +52,28 @@ export default function SimpleChatbot() {
   };
 
   return (
-    <div
-      style={{
-        maxWidth: "600px",
-        margin: "40px auto",
-        border: "1px solid #e2e8f0",
-        borderRadius: "12px",
-        display: "flex",
-        flexDirection: "column",
-        height: "70vh",
-      }}
-    >
-      {}
-      <div
-        style={{
-          flex: 1,
-          padding: "16px",
-          overflowY: "auto",
-          display: "flex",
-          flexDirection: "column",
-          gap: "10px",
-        }}
-      >
+    <div style={{ maxWidth: "600px", margin: "40px auto", border: "1px solid #e2e8f0", borderRadius: "12px", display: "flex", flexDirection: "column", height: "70vh", background: "#fff" }}>
+      <div style={{ flex: 1, padding: "16px", overflowY: "auto", display: "flex", flexDirection: "column", gap: "10px" }}>
         {messages.map((msg, i) => (
-          <div
-            key={i}
-            style={{
-              alignSelf: msg.role === "user" ? "flex-end" : "flex-start",
-              background: msg.role === "user" ? "#0c1a2e" : "#f1f5f9",
-              color: msg.role === "user" ? "#fff" : "#000",
-              padding: "10px 14px",
-              borderRadius: "12px",
-              maxWidth: "70%",
-            }}
-          >
+          <div key={i} style={{ alignSelf: msg.role === "user" ? "flex-end" : "flex-start", background: msg.role === "user" ? "#185fa5" : "#f1f5f9", color: msg.role === "user" ? "#fff" : "#0f172a", padding: "10px 14px", borderRadius: "12px", maxWidth: "80%", fontSize: "14px", lineHeight: "1.5" }}>
             {msg.text}
           </div>
         ))}
-
-        {loading && (
-          <div style={{ fontSize: "12px", color: "#64748b" }}>
-            Thinking...
-          </div>
-        )}
+        {loading && <div style={{ fontSize: "12px", color: "#64748b", fontStyle: "italic" }}>Thinking...</div>}
       </div>
 
-      {}
-      <div
-        style={{
-          display: "flex",
-          borderTop: "1px solid #e2e8f0",
-          padding: "10px",
-        }}
-      >
+      <div style={{ display: "flex", borderTop: "1px solid #e2e8f0", padding: "15px", gap: "10px" }}>
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Type a message..."
-          style={{
-            flex: 1,
-            padding: "10px",
-            borderRadius: "8px",
-            border: "1px solid #cbd5e1",
-          }}
+          placeholder="Type your question..."
+          style={{ flex: 1, padding: "10px 14px", borderRadius: "8px", border: "1px solid #cbd5e1", outline: "none", fontSize: "14px" }}
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}
         />
         <button
           onClick={sendMessage}
           disabled={loading}
-          style={{
-            marginLeft: "10px",
-            padding: "10px 16px",
-            border: "none",
-            borderRadius: "8px",
-            background: "#185fa5",
-            color: "#fff",
-            cursor: "pointer",
-          }}
+          style={{ padding: "10px 20px", border: "none", borderRadius: "8px", background: loading ? "#94a3b8" : "#185fa5", color: "#fff", cursor: loading ? "not-allowed" : "pointer", fontWeight: "bold" }}
         >
           Send
         </button>
