@@ -14,6 +14,7 @@ type ResumeMatch = {
 type AnalysisResponse = {
   status?: string;
   results?: ResumeMatch[];
+  ai_analysis?: string;
 };
 
 export default function ResumeAnalysisPage() {
@@ -24,6 +25,7 @@ export default function ResumeAnalysisPage() {
     "Upload a PDF resume to begin analysis.",
   );
   const [analysis, setAnalysis] = useState<AnalysisResponse | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [rawResult, setRawResult] = useState<string>("");
 
   const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -58,6 +60,7 @@ export default function ResumeAnalysisPage() {
     setStatusMessage("Sending resume for analysis...");
     setAnalysis(null);
     setRawResult("");
+    setSuggestions([]);
 
     try {
       const formData = new FormData();
@@ -82,7 +85,18 @@ export default function ResumeAnalysisPage() {
 
       try {
         const parsed = JSON.parse(responseText) as AnalysisResponse;
+
         setAnalysis(parsed);
+
+        if (parsed.ai_analysis) {
+          try {
+            const aiData = JSON.parse(parsed.ai_analysis);
+            setSuggestions(aiData.suggestions || []);
+          } catch {
+            setSuggestions([]);
+          }
+        }
+
         setStatusMessage("Resume uploaded successfully.");
       } catch {
         setRawResult(responseText || "No response body returned.");
@@ -454,6 +468,30 @@ export default function ResumeAnalysisPage() {
               ) : rawResult ? (
                 <pre className="result-box">{rawResult}</pre>
               ) : null}
+              {suggestions.length > 0 && (
+              <section className="results-section">
+                <div className="results-header">
+                  <div>
+                    <h2 className="results-title">Improvement Suggestions</h2>
+                  </div>
+                </div>
+
+                <div className="match-card">
+                  <ul
+                    style={{
+                      margin: 0,
+                      paddingLeft: "20px",
+                      color: "#475569",
+                      lineHeight: "1.8",
+                    }}
+                  >
+                    {suggestions.map((suggestion, index) => (
+                      <li key={index}>{suggestion}</li>
+                    ))}
+                  </ul>
+                </div>
+              </section>
+            )}
             </form>
           </div>
           <p className="disclaimer">
