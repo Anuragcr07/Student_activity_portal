@@ -4,10 +4,13 @@ dotenv.config();
 import express from 'express';
 import cors from 'cors';
 import multer from 'multer';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { s3 } from './lib/s3'; // Import your s3 client
 import { authenticate } from './middleware/auth';
 import { isAdmin } from './middleware/adminAuth';
+import { xssSanitizer } from './middleware/xssSanitizer';
 
 import { submitOnboarding } from './controllers/studentController';
 import * as authCtrl from './controllers/authController'; 
@@ -17,11 +20,41 @@ import * as contentCtrl from './controllers/contentController';
 import { generateReport } from './controllers/reportController';
 
 const app = express();
+
+// Apply security headers
+app.use(helmet());
+
 app.use(cors({
   origin: ["http://localhost:3000", "https://student-activity-portal-10.onrender.com"],
   credentials: true
 }));
 app.use(express.json());
+
+// Apply XSS input sanitization globally
+app.use(xssSanitizer);
+
+// Rate Limiters definition
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per window
+  standardHeaders: true, // Return rate limit info in the `RateLimit-*` headers
+  legacyHeaders: false, // Disable the `X-RateLimit-*` headers
+  message: { message: "Too many requests from this IP, please try again after 15 minutes." }
+});
+
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 15, // Limit each IP to 15 login/request-access attempts per window
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many login/auth attempts from this IP, please try again after 15 minutes." }
+});
+
+// Apply rate limiting
+app.use('/api', apiLimiter);
+app.use('/api/auth/request-access', authLimiter);
+app.use('/api/auth/setup-password', authLimiter);
+app.use('/api/auth/login', authLimiter);
 
 const upload = multer({ 
   storage: multer.memoryStorage(),
