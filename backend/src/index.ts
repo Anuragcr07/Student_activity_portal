@@ -21,6 +21,9 @@ import { generateReport } from './controllers/reportController';
 
 const app = express();
 
+// Trust Render's reverse proxy so express-rate-limit reads client IPs correctly
+app.set('trust proxy', 1);
+
 // Apply security headers
 app.use(helmet());
 
@@ -172,5 +175,5 @@ app.get('/', (req, res) => {
     res.send("Backend is running with Prisma & AWS S3");
 });
 app.get('/api/admin/stats', authenticate as any, isAdmin as any, adminCtrl.getAdminStats);
-const PORT = process.env.PORT;
+const PORT = process.env.PORT || 5001;
 app.listen(PORT, () => console.log(` Backend live on port ${PORT}`));

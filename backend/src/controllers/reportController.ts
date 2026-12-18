@@ -1,10 +1,9 @@
 import { Request, Response } from 'express';
 import prisma from '../lib/prisma';
 
-const Printer = require('pdfmake/src/printer');
-
 export const generateReport = async (req: Request, res: Response) => {
   try {
+    const Printer = require('pdfmake/src/printer');
     const { title, reportType, filters } = req.body;
 
     const fonts = {
